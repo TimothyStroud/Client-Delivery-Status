@@ -218,3 +218,6 @@ Notion auto-converted the `<details>` tags to `<toggle>` and returned only warni
 
 Notion auto-converted the `<details>` tags to `<toggle>` with a warning. I didn't re-fetch the page to check how the nesting rendered.
 ==== Mon 11/30/2026  7:00:03.31 ==== 
+11/30/26 - 142 Records Unconfigured. I inserted that block on the page and pruned the 11/20/26 toggle, so seven days remain: 11/21, 11/24, 11/25, 11/26, 11/27, 11/29 and 11/30.
+
+I didn't re-fetch the page to confirm the final layout. The cheap anchor failed, so I used `insert_content` before the "Weekly Team Wins" heading instead. Notion auto-converted the `<details>` tags to `<toggle>` and flagged that as a deprecated-tag warning.
