@@ -1278,6 +1278,10 @@ MANUAL_OVERRIDES = {
     ("EmblemRx",      date(2026, 11, 11)): date(2026, 11, 18),
     # 2026-11-20 per user: N/A for EmblemPrimeRx today.
     ("EmblemPrimeRx", date(2026, 11, 20)): "N/A",
+    # 2026-11-30 per user: "Add 11/25/26 to Kaiser_NW on 11/26/26".
+    ("Kaiser_NW",     date(2026, 11, 26)): date(2026, 11, 25),
+    # 2026-11-30 per user: CenteneRx certified today for the 11/27 delivery.
+    ("CenteneRx",     date(2026, 11, 27)): date(2026, 11, 30),
     # (JHHC 11/17 "" pin removed 2026-11-23 — 11/23's load is the 11/17
     # delivery; CELL_ACTIVITY_AFTER now masks the 11/16-17 run on that cell.)
     # EmblemRx (weekly Wed): per user 2026-11-17, check 'EmblemRx Claims 0100
