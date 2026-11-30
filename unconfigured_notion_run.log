@@ -214,3 +214,7 @@ The cheap-path anchor didn't match, so I inserted the block before the "Weekly T
 Notion auto-converted the `<details>` tags to `<toggle>` and returned only warnings about that. I didn't fetch the page again to confirm the final layout.
 ==== Sat 11/28/2026  7:00:02.15 ==== 
 ==== Sun 11/29/2026  7:00:02.54 ==== 
+11/29/26 - 141 Records Unconfigured was inserted after the 11/27 toggle. Seven daily toggles remain (11/20 through 11/29), so I pruned nothing.
+
+Notion auto-converted the `<details>` tags to `<toggle>` with a warning. I didn't re-fetch the page to check how the nesting rendered.
+==== Mon 11/30/2026  7:00:03.31 ==== 
