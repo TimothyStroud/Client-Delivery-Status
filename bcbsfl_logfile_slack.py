@@ -67,12 +67,12 @@ ORDER BY q.QueueId"""
             nhi += hi
             name = f"**{esc(fn)}**" if hi else esc(fn)
             tcell = ' '.join(f'`{t}`' for t in tl) or '-'
-            rows.append(f"| {st} | {fid} | {name} | `{src}` | {tcell} | {tb} | {cl} |")
+            rows.append(f"| {st} | {name} | {tcell} | {tb} |")
         msg = (f"**:file_folder: BCBSFL Incoming LogFile - {ts:%m/%d/%y %I:%M %p} - {status.strip()}**\n"
                f"Logged, Copied to TempBackup, and Copied to targets. {len(files)} file(s), "
                f"**{nhi} sent to dpmft1 Machinify Outbound BCBSFL** (file names in bold)\n\n"
-               "| Status | Id | File | Source | Targets | Temp Backup | Cleanup |\n"
-               "|---|---|---|---|---|---|---|\n" + '\n'.join(rows))
+               "| Status | File | Targets | Temp Backup |\n"
+               "|---|---|---|---|\n" + '\n'.join(rows))
         out.append({'qid': qid.strip(), 'message': msg})
     return out
 
