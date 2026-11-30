@@ -3,7 +3,7 @@
  "centenerx": "7592326fe5811da8133f8fc4f897d1ee9714a059",
  "fidelisrx": "f5c304a672e933b2a90d9e2560b2d3e5a48e2624",
  "centenemed": "2294df99373963a2cae9b4fcf62c7545ac42519f",
- "fidelismed": "53fb261ee318f229ebf0b9d707cea9c6978a2677",
+ "fidelismed": "ca5d31daa60e3d74d2f675aedf43451599b93cce",
  "healthnet": "57f88e620d46e9f24f9f8b20625f389df98a36a2",
  "wellcarerx": "8efc91f5c226a23d1b1d7a5aafe74192ae27702a",
  "wellcaremed": "4f53cb845f8e93b1025d2d05a506e61208a47264",
@@ -31,8 +31,8 @@
   },
   "fidelismed": {
    "10019": "2026-11-29T15:53:38.147",
-   "10020": "2026-11-22T17:29:59.493",
-   "10017": "2026-11-23T03:30:09.357",
+   "10020": "2026-11-29T17:36:39.817",
+   "10017": "2026-11-30T03:26:49.2",
    "10018": "2026-11-23T03:32:12.937"
   },
   "healthnet": {
