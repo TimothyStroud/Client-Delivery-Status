@@ -222,3 +222,6 @@ Notion auto-converted the `<details>` tags to `<toggle>` with a warning. I didn'
 
 I didn't re-fetch the page to confirm the final layout. The cheap anchor failed, so I used `insert_content` before the "Weekly Team Wins" heading instead. Notion auto-converted the `<details>` tags to `<toggle>` and flagged that as a deprecated-tag warning.
 ==== Tue 12/01/2026  7:00:02.82 ==== 
+12/1/26 - 148 Records Unconfigured. I inserted that day's toggle and pruned the 11/21/26 toggle, leaving seven days.
+
+The cheap anchor failed because the page stores its toggles as `<toggle>` tags, not `<details>`. I fell back to a fetch and anchored on the last existing toggle's closing tags. I didn't re-fetch the page after the edits to confirm the final layout.
