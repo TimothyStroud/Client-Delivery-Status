@@ -1288,6 +1288,18 @@ MANUAL_OVERRIDES = {
     ("Kaiser_NW",     date(2026, 11, 26)): date(2026, 11, 25),
     # 2026-11-30 per user: CenteneRx certified today for the 11/27 delivery.
     ("CenteneRx",     date(2026, 11, 27)): date(2026, 11, 30),
+    # 2026-12-02 per user: CenteneFidelisRx 11/25 delivery = 12/1 cert; the
+    # 12/2 delivery is Snapping now (swap in its cert date once it lands).
+    ("CenteneFidelisRx", date(2026, 11, 25)): date(2026, 12, 1),
+    ("CenteneFidelisRx", date(2026, 12, 2)):  "Snapping",
+    # 2026-12-02 per user: Kaiser_HI 11/26 = 11/25; Kaiser_GA 11/26 = No Data.
+    ("Kaiser_HI",     date(2026, 11, 26)): date(2026, 11, 25),
+    ("Kaiser_GA",     date(2026, 11, 26)): "No Data",
+    # 2026-12-02 per user: WebTPA 11/27 not sent by client; it rides in the
+    # 12/4 file (pin 11/27 to the 12/4 cert date once that cert lands).
+    ("WebTPA",        date(2026, 11, 27)): "In 12/4 File",
+    # 2026-12-02 per user: EmblemRx 12/2 = Ramp Update.
+    ("EmblemRx",      date(2026, 12, 2)):  "Ramp Update",
     # (JHHC 11/17 "" pin removed 2026-11-23 — 11/23's load is the 11/17
     # delivery; CELL_ACTIVITY_AFTER now masks the 11/16-17 run on that cell.)
     # EmblemRx (weekly Wed): per user 2026-11-17, check 'EmblemRx Claims 0100
