@@ -1265,6 +1265,12 @@ MANUAL_OVERRIDES = {
     # 2026-10-29 per user: "CignaRx Snap fixed and delivered" — cert 1333156
     # (mining.RxClaim) landed 10/29 12:43 for the Tue 10/27 cycle.
     ("CignaRx",       date(2026, 10, 27)): date(2026, 10, 29),
+    # 2026-12-02 per user: the 12/02 load (cert 1345690, ADO 994367) is the
+    # EOM/SOM cycle, shown on the "CignaRx (EOM/SOM)(p)" row via
+    # CIGNARX_EOM_SOM_CERT_AFTER. Pin the regular Tue 12/1 weekly cell to its
+    # own cert (1345550, certified 12/01, ADO 993947) so the EOM/SOM cert
+    # (same StatTimestamp week) doesn't overwrite it.
+    ("CignaRx",       date(2026, 12, 1)): date(2026, 12, 1),
     # 2026-11-17 per user: "'MMOHRx Weekly Claim 0100 Stage' is inactive, but
     # the file we are trying to load covers two weeks -
     # RX_OUTPUT_20261027_THRU_20261109.txt". Hard pins so the auto "Inactive"
@@ -1864,6 +1870,18 @@ CIGNARX_EOM_SOM_OVERRIDES = {
     # 7/1, mining rows recorded as "Exception"). Per user, place it on 7/1/26
     # instead of the default first-Tuesday (7/7). Show 7/1/26 in the cell.
     (2026, 7): (date(2026, 7, 1), date(2026, 7, 1)),
+}
+
+# {(year, month): datetime} — for that EOM/SOM cycle, only CignaRx certs whose
+# CertTimestamp is AFTER this cutoff count (earlier certs in the window belong
+# to the regular weekly cycle). Self-clearing: shows "L" while loaded/pending,
+# then the cert date once the EOM/SOM cert lands.
+#   2026-12-02 per user: "this is the EOM/SOM load" — the 12/02 load, cert
+#   1345690 (+ elig 1345691-93), ADO 994367 (paid 11/29-11/30, 13.4 GB). The
+#   12/01 08:31 cert 1345550 (ADO 993947) and the 12/02 07:14 elig-only certs
+#   (ADO 994147) are the regular weekly cycle and must not be picked up here.
+CIGNARX_EOM_SOM_CERT_AFTER = {
+    (2026, 12): datetime(2026, 12, 2, 8, 0),
 }
 
 def cignarx_eom_som_anchor(year, month):
@@ -6203,9 +6221,12 @@ def plan_calendar(year, month, cert_idx, snap_idx, latest_tickets, monthly_place
             win_end   = win_start + timedelta(days=14)
             # Cert preference: earliest cert in the window.
             cig_cert = None
+            cert_after = CIGNARX_EOM_SOM_CERT_AFTER.get((cig_year, cig_month))
             for key in _keys_for_client("CignaRx"):
                 for dt, status in cert_idx.get(key, ()):
                     if status != "Certified":
+                        continue
+                    if cert_after is not None and dt <= cert_after:
                         continue
                     if win_start <= dt.date() <= win_end:
                         if cig_cert is None or dt < cig_cert:
