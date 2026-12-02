@@ -1393,6 +1393,12 @@ CELL_ACTIVITY_AFTER = {
 MONTHLY_CERT_MONTH_REMAP = {
     ("BCBSSCRx", date(2026, 8, 5)): (2026, 7),
     ("BCBSSCRx", date(2026, 9, 3)): (2026, 8),
+    # 2026-12-02 per user: "pin it to November." CareFirstRx's November delivery
+    # (ADO 994231) was held at Stage 11/16-11/30 waiting for an OI file the client
+    # no longer sends, loaded 11/30, snapped 12/02 and certified 12/02 09:14
+    # (1345660-1345673) → November tab shows 12/02/26; December stays open
+    # (held at "No Data" in MONTHLY_MONTH_MARKER_OVERRIDES).
+    ("CareFirstRx", date(2026, 12, 2)): (2026, 11),
 }
 
 # --- Sticky certifications --------------------------------------------------
@@ -1655,6 +1661,11 @@ MONTHLY_ONLY_WHEN_ACTIVE = {"HumanaRx", "Molina"}
 # date(...) which renders as a pinned cert date (MM/DD/YY, no pink) — used to
 # stamp a same-day catch-up cert onto months the auto lookup can't attribute.
 MONTHLY_MONTH_MARKER_OVERRIDES = {
+    # 2026-12-02: CareFirstRx's 12/02 cert is the NOVEMBER delivery (remapped via
+    # MONTHLY_CERT_MONTH_REMAP). Hold December at "No Data" so the November
+    # delivery's 11/30 load / 12/02 snap can't paint "L"/"✓" on December's cell.
+    # A real December cert auto-wins. Remove once December's own file loads.
+    ("CareFirstRx", 2026, 12): "No Data",
     # 2026-11-13 per user: BSCA_Facets backed out (PCN 1130178, ADO 991698) —
     # Eligibility_202611.csv had a column shift; awaiting a corrected elig file.
     # Mark BSCA_Facets and BSCA_Medicare with a pink "Elig". Remove once the
