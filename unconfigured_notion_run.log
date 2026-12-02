@@ -226,3 +226,6 @@ I didn't re-fetch the page to confirm the final layout. The cheap anchor failed,
 
 The cheap anchor failed because the page stores its toggles as `<toggle>` tags, not `<details>`. I fell back to a fetch and anchored on the last existing toggle's closing tags. I didn't re-fetch the page after the edits to confirm the final layout.
 ==== Wed 12/02/2026  7:00:03.06 ==== 
+12/2/26 - 163 Records Unconfigured. I inserted that day's toggle and pruned the 11/24/26 toggle, so seven daily toggles remain (11/25 through 12/2).
+
+I didn't re-fetch the page after the two edits to check the final layout. The first edit returned only a deprecated-`<details>`-tag warning, and Notion converted the tags automatically. The cheap-path anchor failed (the page text uses `<toggle>` tags), so I fetched the page and anchored on the last toggle's closing tag instead.
