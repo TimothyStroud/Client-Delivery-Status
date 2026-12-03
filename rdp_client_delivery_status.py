@@ -500,7 +500,13 @@ FORCED_INACTIVE_FROM = {
     # cells 8/17 onward) and in determine_monthly (Sept 2026 forward; the August
     # monthly cell anchors to the 10th, before the cutoff, so it keeps its real
     # cert/L state). Everything through Mon 8/10 keeps its history.
-    "TuftsRx":         date(2026, 8, 17),
+    # TuftsRx cutoff REMOVED 2026-12-03 per user ("TuftsRx 'Inactive' can be
+    # removed. Review 'Tufts RX Claims 0100 Stage' to know which weekly files are
+    # being loaded & certified"). Stage job 1249 last staged a claims file on
+    # 8/17 (Point32Health_..._20260817_..._RXECHF70CL.txt, loaded 12/01 as tape
+    # 11760, cert 1345650 pending); no weekly claims files staged since. Weekly
+    # cells now resolve via STAGE_FILE_CELL_CLIENTS (stays in
+    # AUTO_INACTIVE_EXCLUDE).
     # 2026-09-10 per user: "Change Tufts_PublicPlan & HealthNetCA to 'Inactive'."
     # Both are cut off at 9/1/26 so every September cell forward reads "Inactive"
     # while the earlier record stays intact:
@@ -1291,7 +1297,9 @@ MANUAL_OVERRIDES = {
     # 2026-12-02 per user: CenteneFidelisRx 11/25 delivery = 12/1 cert; the
     # 12/2 delivery is Snapping now (swap in its cert date once it lands).
     ("CenteneFidelisRx", date(2026, 11, 25)): date(2026, 12, 1),
-    ("CenteneFidelisRx", date(2026, 12, 2)):  "Snapping",
+    # 2026-12-03 per user: "CenteneFidelisRx was certified today" (ADO 994407,
+    # certs 1345655-59 + 1345696 certified 12/03 07:17) -> swap in cert date.
+    ("CenteneFidelisRx", date(2026, 12, 2)):  date(2026, 12, 3),
     # 2026-12-02 per user: Kaiser_HI 11/26 = 11/25; Kaiser_GA 11/26 = No Data.
     ("Kaiser_HI",     date(2026, 11, 26)): date(2026, 11, 25),
     ("Kaiser_GA",     date(2026, 11, 26)): "No Data",
@@ -1300,6 +1308,14 @@ MANUAL_OVERRIDES = {
     ("WebTPA",        date(2026, 11, 27)): "In 12/4 File",
     # 2026-12-02 per user: EmblemRx 12/2 = Ramp Update.
     ("EmblemRx",      date(2026, 12, 2)):  "Ramp Update",
+    # 2026-12-03 per user: "Mark EmblemPrimeRx with 'Ramp Update'" (weekly Fri
+    # 12/4 cycle).
+    ("EmblemPrimeRx", date(2026, 12, 4)):  "Ramp Update",
+    # 2026-12-03 per user: CenteneRx 12/4 delivery is still loading Elig
+    # ('Centene RX 0110 Eligibility CNC Load', running since 11/30 07:43).
+    # LOAD_NAME_REQUIRED limits the auto "L" to 'claims load', so pin it; swap
+    # in the cert date once it lands.
+    ("CenteneRx",     date(2026, 12, 4)):  "L",
     # (JHHC 11/17 "" pin removed 2026-11-23 — 11/23's load is the 11/17
     # delivery; CELL_ACTIVITY_AFTER now masks the 11/16-17 run on that cell.)
     # EmblemRx (weekly Wed): per user 2026-11-17, check 'EmblemRx Claims 0100
