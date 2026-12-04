@@ -1304,3 +1304,12 @@ State saved.
    this completion already reported -- skip
 [optum_pbm] LoadQ=1509099 LoadEnd=2026-11-29T11:51:50.06 SnapEnd=2026-11-29T12:19:37.847 tag=11062026 RAW={'RAW1': True, 'RAW2': True, 'RAW3': True}
    cycle 11062026 already reported -- dormant until next cycle
+=== run 2026-12-04 08:05:01 ===
+[caresource] (weekly) QueueId=1510092 Status=Successful End=2026-12-01T04:03:50.4 period=2026-W49
+   this completion already reported -- skip
+[wellmark] (weekly) QueueId=1509477 Status=Successful End=2026-11-30T02:31:23.373 period=2026-W49
+   this completion already reported -- skip
+[healthspring_fwa] (monthly) QueueId=1491094 Status=Successful End=2026-11-09T20:47:24.06 period=2026-11
+   this completion already reported -- skip
+[optum_pbm] LoadQ=1514078 LoadEnd=None SnapEnd=2026-11-29T12:19:37.847 tag=12042026 RAW={'RAW1': False, 'RAW2': False, 'RAW3': False}
+   load/snap not both complete -- skip
