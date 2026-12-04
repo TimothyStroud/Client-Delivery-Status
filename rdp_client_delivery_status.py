@@ -1315,7 +1315,17 @@ MANUAL_OVERRIDES = {
     # ('Centene RX 0110 Eligibility CNC Load', running since 11/30 07:43).
     # LOAD_NAME_REQUIRED limits the auto "L" to 'claims load', so pin it; swap
     # in the cert date once it lands.
-    ("CenteneRx",     date(2026, 12, 4)):  "L",
+    # 2026-12-04: cert landed — certs 1345755 (RxClaim, PCN 1139057) + 1345756
+    # (elig, PCN 1137746) Certified 12/04 12:22 -> swap "L" for the cert date.
+    ("CenteneRx",     date(2026, 12, 4)):  date(2026, 12, 4),
+    # 2026-12-04 per user: TuftsRx claims loaded, waiting for Snap. 'Tufts RX
+    # Claims 0100 Stage' (QueueId 1514376, 12/04 09:41) staged ONE weekly claims
+    # file — Point32Health_Rawlings_6072_20260824_083254_RXECHF70CL.txt (tape
+    # 11801) — so only the Mon 8/24 week. '0110 Load' Successful 12/04 13:32;
+    # '0120 Snap' (QueueId 1514526) still Ready. require_snap=False would already
+    # paint ✓, so pin "L" until the Snap completes, then remove this pin (the
+    # auto ✓ takes over). 8/17 (tape 11760) loaded 12/01 + snapped 12/02 -> ✓.
+    ("TuftsRx",       date(2026, 8, 24)):  "L",
     # (JHHC 11/17 "" pin removed 2026-11-23 — 11/23's load is the 11/17
     # delivery; CELL_ACTIVITY_AFTER now masks the 11/16-17 run on that cell.)
     # EmblemRx (weekly Wed): per user 2026-11-17, check 'EmblemRx Claims 0100
