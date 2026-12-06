@@ -236,3 +236,7 @@ I didn't re-fetch the page after the two edits to check the final layout. The fi
 
 I didn't re-fetch the page after the edits. The pruning call returned no warnings.
 ==== Sat 12/05/2026  7:00:02.57 ==== 
+12/5/26 - 160 Records Unconfigured. I inserted the block after the 12/4 toggle and pruned the 11/27/26 toggle, so seven days remain.
+
+I didn't re-fetch the page after the prune, so I haven't confirmed the toggle count. The first insert attempt failed on the `</details>` anchor, so I used the fetched toggle format as the anchor instead.
+==== Sun 12/06/2026  7:00:03.56 ==== 
