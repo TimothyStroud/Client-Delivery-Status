@@ -240,3 +240,7 @@ I didn't re-fetch the page after the edits. The pruning call returned no warning
 
 I didn't re-fetch the page after the prune, so I haven't confirmed the toggle count. The first insert attempt failed on the `</details>` anchor, so I used the fetched toggle format as the anchor instead.
 ==== Sun 12/06/2026  7:00:03.56 ==== 
+12/6/26 - 162 Records Unconfigured. I inserted that day's toggle and pruned the 11/29/26 toggle, so seven days remain (11/30 through 12/6).
+
+The cheap-path anchor didn't match, so I inserted the block before the `### Weekly Team Wins (Thursday)` heading instead. I didn't re-fetch the page after the insert or the prune, so the final seven-day count is from my calculation, not a check of the saved page.
+==== Mon 12/07/2026  7:00:03.20 ==== 
