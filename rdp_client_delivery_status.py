@@ -2698,7 +2698,7 @@ CLIENT_SUFFIXES = {
     "TuftsRx":               "(p)",
     "AetnaSubro":            "(n)",
     "BCBSNC_Rx":             "(p)",
-    "CareFirstRx":           "(n)(p)",
+    "CareFirstRx":           "(p)",   # 2026-12-07 per user: dropped (n)
     "BCBSSCRx":              "(n)(p)",
     "EDW_ASE":               "(n)",
     "EDW_C_FAC":             "(n)",
