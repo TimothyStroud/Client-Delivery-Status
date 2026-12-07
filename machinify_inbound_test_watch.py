@@ -1,7 +1,7 @@
 """
 Headless RAMP "Test" file watch (zero Claude tokens).
 
-Run by Windows Scheduled Task "Machinify Inbound Test File Slack" every 10 min.
+Run by Windows Scheduled Task "RAMP Test File Slack" every 30 min at :25/:55.
 Source: TRGUTIL10 RAMP.ramp.FileLog rows from ANY source path whose FileName
 contains "test" (case-insensitive). Scope widened from dpmft1 Machinify\Inbound
 only to all sources on 2026-12-07 at Tim's request. Each new file
