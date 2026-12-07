@@ -1,4 +1,4 @@
-"""
+﻿"""
 Headless RAMP "Test" file watch (zero Claude tokens).
 
 Run by Windows Scheduled Task "RAMP Test File Slack" every 30 min at :25/:55.
@@ -8,18 +8,18 @@ only to all sources on 2026-12-07 at Tim's request. Each new file
 is posted to #data-operations-client-files via Tim's Workflow Builder webhook
 (POST body key "Text").
 
-State (machinify_inbound_test_watch_state.json): last FileLogId seen + recently
+State (ramp_test_file_state.json): last FileLogId seen + recently
 posted keys (path|name|DateCreated) so a RAMP re-log of the same file doesn't repost.
 Started 2026-12-07: first run baselines at FileLogIds logged since midnight that day.
-Webhook URL: machinify_inbound_test_webhook.txt next to this script.
+Webhook URL: ramp_test_file_webhook.txt next to this script.
 """
 import sys, os, json, subprocess, urllib.request
 from datetime import datetime
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-URL_FILE = os.path.join(BASE, 'machinify_inbound_test_webhook.txt')
-STATE_FILE = os.path.join(BASE, 'machinify_inbound_test_watch_state.json')
-LOG_FILE = os.path.join(BASE, 'machinify_inbound_test_watch.log')
+URL_FILE = os.path.join(BASE, 'ramp_test_file_webhook.txt')
+STATE_FILE = os.path.join(BASE, 'ramp_test_file_state.json')
+LOG_FILE = os.path.join(BASE, 'ramp_test_file_slack.log')
 START_DATE = '2026-12-07'
 SEP = '\x1f'
 
