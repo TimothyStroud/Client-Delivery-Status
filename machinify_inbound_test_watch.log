@@ -1,2 +1,7 @@
 [2026-12-07 14:21:30] ok: 0 candidate rows, 0 posted, last_id 7395935
 [2026-12-07 14:22:10] ok: 0 candidate rows, 0 posted, last_id 7395935
+[2026-12-07 14:25:36] posted FileLogId 7393752 Test_Oscar_Monthly_Subrogation_20261207.csv via urllib
+[2026-12-07 14:25:36] posted FileLogId 7393845 RAW_AUDIT_SUBRO_Member_TEST.txt via urllib
+[2026-12-07 14:25:37] posted FileLogId 7393858 Rawlings_Test_File_20261207.txt.pgp via urllib
+[2026-12-07 14:25:37] posted FileLogId 7393955 Rawlings_Test_File_20261207.txt.pgp via urllib
+[2026-12-07 14:25:37] ok: 4 candidate rows, 4 posted, last_id 7393955

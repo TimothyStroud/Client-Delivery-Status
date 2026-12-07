@@ -1,10 +1,10 @@
 """
-Headless Machinify Inbound "Test" file watch (zero Claude tokens).
+Headless RAMP "Test" file watch (zero Claude tokens).
 
 Run by Windows Scheduled Task "Machinify Inbound Test File Slack" every 10 min.
-This RDP box can't reach \\dpmft1 (port 445 blocked), so the source is RAMP's
-scan log: TRGUTIL10 RAMP.ramp.FileLog rows under ...\Clients\Machinify\Inbound
-(any subfolder) whose FileName contains "test" (case-insensitive). Each new file
+Source: TRGUTIL10 RAMP.ramp.FileLog rows from ANY source path whose FileName
+contains "test" (case-insensitive). Scope widened from dpmft1 Machinify\Inbound
+only to all sources on 2026-12-07 at Tim's request. Each new file
 is posted to #data-operations-client-files via Tim's Workflow Builder webhook
 (POST body key "Text").
 
@@ -61,9 +61,7 @@ def query(last_id):
     sql = ("SET NOCOUNT ON; SELECT FileLogId, FileName, SourcePath, "
            "CONVERT(varchar(19), DateCreated, 120), CONVERT(varchar(19), LogDate, 120), Status "
            "FROM ramp.FileLog WHERE " + where +
-           " AND (SourcePath LIKE '\\\\dpmft1.root.rawlingscompany.dmz\\Clients\\Machinify\\Inbound%' "
-           "OR SourcePath LIKE '\\\\dpmft1\\Clients\\Machinify\\Inbound%') "
-           "AND LOWER(FileName) LIKE '%test%' ORDER BY FileLogId;")
+           " AND LOWER(FileName) LIKE '%test%' ORDER BY FileLogId;")
     r = subprocess.run(['sqlcmd', '-S', 'TRGUTIL10', '-E', '-d', 'RAMP', '-h', '-1', '-W',
                         '-s', SEP, '-b', '-Q', sql], capture_output=True, text=True,
                        encoding='utf-8', errors='replace', timeout=120)
@@ -114,11 +112,10 @@ def main():
     for fid, name, path, created, logged, status in rows:
         key = f'{path}|{name}|{created}'.lower()
         if key not in posted:
-            sub = path.split('Machinify\\Inbound', 1)[-1].lstrip('\\') or '(Inbound root)'
-            text = (f":test_tube: Test file arrived - Machinify Inbound\n"
+            text = (f":test_tube: Test file logged in RAMP\n"
                     f"File: {name}\n"
-                    f"Folder: {sub}\n"
-                    f"Full path: {path}\n"
+                    f"Source: {path}\n"
+                    f"RAMP status: {status}\n"
                     f"File created: {fmt_dt(created)} | Picked up by RAMP: {fmt_dt(logged)}")
             try:
                 how = post(url, text)
