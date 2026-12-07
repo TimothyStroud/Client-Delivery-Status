@@ -114,7 +114,7 @@ def main():
         if key not in posted:
             text = (f":test_tube: Test file logged in RAMP\n"
                     f"File: {name}\n"
-                    f"Source: {path}\n"
+                    f"Source: {path.replace(chr(92), '/')}\n"  # '\u' in paths breaks Workflow Builder (invalid_blocks)
                     f"RAMP status: {status}\n"
                     f"File created: {fmt_dt(created)} | Picked up by RAMP: {fmt_dt(logged)}")
             try:
