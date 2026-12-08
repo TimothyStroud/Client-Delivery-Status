@@ -16,7 +16,7 @@ import truststore; truststore.inject_into_ssl()  # corporate proxy CA fails Py3.
 BASE = r'C:\Users\tls2\.claude\projects\H--'
 PY = sys.executable
 KAISER = r'H:\kaiser_claims_slack.py'
-SUPPORT_URL_FILE = r'H:\slack_wf_kaiser_daily.txt'  # -> #data-operations-kaiser-postpay-updates
+SUPPORT_URL_FILE = r'H:\slack_wf_kaiser_daily.txt'  # 'Kaiser PostPay' workflow -> #data-operations-kaiser-postpay-updates (support trigger 11487719375152 still only reaches #team-rdp-operations-support, tested 12/08)
 LOG_FILE = r'H:\kaiser_webhook_post.log'
 
 
