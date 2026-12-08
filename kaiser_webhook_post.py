@@ -6,7 +6,7 @@ most-recent-Claims summary) and posts it to #data-operations-kaiser-postpay-upda
 #team-rdp-operations-support 2026-12-08 per Tim) via the Slack Workflow Builder
 webhook shared with kaiser_daily_loading.py. Emoji render; *bold*/backticks/<!here> are stripped
 (workflow shows them literally). POST body key = "Text". URL off the git repo at
-H:\slack_wf_kaiser_daily.txt.
+H:\slack_wf_support.txt.
 """
 import sys, os, re, json, subprocess, urllib.request
 from datetime import datetime
@@ -16,7 +16,7 @@ import truststore; truststore.inject_into_ssl()  # corporate proxy CA fails Py3.
 BASE = r'C:\Users\tls2\.claude\projects\H--'
 PY = sys.executable
 KAISER = r'H:\kaiser_claims_slack.py'
-SUPPORT_URL_FILE = r'H:\slack_wf_kaiser_daily.txt'  # 'Kaiser PostPay' workflow -> #data-operations-kaiser-postpay-updates (support trigger 11487719375152 still only reaches #team-rdp-operations-support, tested 12/08)
+SUPPORT_URL_FILE = r'H:\slack_wf_support.txt'  # 'RDP Ops Alerts' workflow (trigger 11487719375152), per Tim 2026-12-08
 LOG_FILE = r'H:\kaiser_webhook_post.log'
 
 
