@@ -2,10 +2,11 @@
 Headless Kaiser Claims poster (zero Claude tokens). Replaces the Claude-cron path.
 
 Runs kaiser_claims_slack.py (prints one 'SLACK|<text>' line with the 7-feed
-most-recent-Claims summary) and posts it to the SUPPORT channel via the Slack
-Workflow Builder webhook. Emoji render; *bold*/backticks/<!here> are stripped
+most-recent-Claims summary) and posts it to #data-operations-kaiser-postpay-updates (moved from
+#team-rdp-operations-support 2026-12-08 per Tim) via the Slack Workflow Builder
+webhook shared with kaiser_daily_loading.py. Emoji render; *bold*/backticks/<!here> are stripped
 (workflow shows them literally). POST body key = "Text". URL off the git repo at
-H:\slack_wf_support.txt.
+H:\slack_wf_kaiser_daily.txt.
 """
 import sys, os, re, json, subprocess, urllib.request
 from datetime import datetime
@@ -15,7 +16,7 @@ import truststore; truststore.inject_into_ssl()  # corporate proxy CA fails Py3.
 BASE = r'C:\Users\tls2\.claude\projects\H--'
 PY = sys.executable
 KAISER = r'H:\kaiser_claims_slack.py'
-SUPPORT_URL_FILE = r'H:\slack_wf_support.txt'
+SUPPORT_URL_FILE = r'H:\slack_wf_kaiser_daily.txt'  # -> #data-operations-kaiser-postpay-updates
 LOG_FILE = r'H:\kaiser_webhook_post.log'
 
 
@@ -60,7 +61,7 @@ def main():
             txt = sanitize(line[len('SLACK|'):].replace('\\n', '\n'))
             try:
                 post(support, txt)
-                log("posted Kaiser claims digest -> support")
+                log("posted Kaiser claims digest -> kaiser-postpay-updates")
             except Exception as e:
                 log(f"post error: {e}")
             return 0
