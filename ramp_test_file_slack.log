@@ -54,3 +54,4 @@
 [2026-12-08 12:25:03] posted FileLogId 7400759 TEST_20261201_1003_1178_COBMemberLoad_282_A_F_1_T.txt.pgp via urllib
 [2026-12-08 12:25:03] posted FileLogId 7400760 TEST_20261201_1003_1180_COBMemberLoad_18_A_F_1_T.txt.pgp via urllib
 [2026-12-08 12:25:03] ok: 2 candidate rows, 2 posted, last_id 7400760
+[2026-12-08 12:55:02] ok: 0 candidate rows, 0 posted, last_id 7400760
