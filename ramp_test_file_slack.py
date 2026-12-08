@@ -57,11 +57,12 @@ def post(url, text):
 
 
 def query(last_id):
-    where = (f"FileLogId > {int(last_id)}" if last_id else f"LogDate >= '{START_DATE}'")
-    sql = ("SET NOCOUNT ON; SELECT FileLogId, FileName, SourcePath, "
-           "CONVERT(varchar(19), DateCreated, 120), CONVERT(varchar(19), LogDate, 120), Status "
-           "FROM ramp.FileLog WHERE " + where +
-           " AND LOWER(FileName) LIKE '%test%' ORDER BY FileLogId;")
+    where = (f"f.FileLogId > {int(last_id)}" if last_id else f"f.LogDate >= '{START_DATE}'")
+    # Exclude re-logs from the "Decrypt and Unzip" job (JobId 10070, _Temp#### folders) - Tim 2026-12-08.
+    sql = ("SET NOCOUNT ON; SELECT f.FileLogId, f.FileName, f.SourcePath, "
+           "CONVERT(varchar(19), f.DateCreated, 120), CONVERT(varchar(19), f.LogDate, 120), f.Status "
+           "FROM ramp.FileLog f LEFT JOIN ramp.Queue q ON q.QueueId = f.QueueId WHERE " + where +
+           " AND LOWER(f.FileName) LIKE '%test%' AND ISNULL(q.JobId, 0) <> 10070 ORDER BY f.FileLogId;")
     r = subprocess.run(['sqlcmd', '-S', 'TRGUTIL10', '-E', '-d', 'RAMP', '-h', '-1', '-W',
                         '-s', SEP, '-b', '-Q', sql], capture_output=True, text=True,
                        encoding='utf-8', errors='replace', timeout=120)
