@@ -252,3 +252,6 @@ The cheap-path anchor wasn't found, so I fetched the page and inserted the block
 
 The cheap-path anchor didn't match, so I inserted the block before the `### Weekly Team Wins (Thursday)` heading instead. I didn't re-fetch the page afterward, so I haven't confirmed the saved result.
 ==== Wed 12/09/2026  7:00:04.67 ==== 
+12/9/26 - 171 Records Unconfigured. I added that day's toggle and pruned the 12/2/26 toggle. A re-fetch of the page shows exactly seven daily toggles, 12/3 through 12/9.
+
+The cheap-path anchor (`</details>\n### Weekly Team Wins (Thursday)`) didn't match, so I used `insert_content` before the Weekly Team Wins heading instead.
