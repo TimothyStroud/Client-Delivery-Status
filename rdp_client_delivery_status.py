@@ -1372,6 +1372,12 @@ CERT_CELL_REMAP = {
     # 2026-11-23 per user: "JHHC that loaded today is for last weeks delivery."
     # The 11/23 load (cert 1345293-94, ticket 993244) covers Tue 11/17.
     ("JohnsHopkins", date(2026, 11, 23)): date(2026, 11, 17),
+    # 2026-12-09 per user: "JohnsHopkins is not loading. The 12/1/26 files were
+    # certified on 12/7." Still a week behind: the 12/01 cert (ADO 993950,
+    # 20261124 set) covers Tue 11/24; the 12/07 cert (ADO 995197, 20261201
+    # set) covers Tue 12/1.
+    ("JohnsHopkins", date(2026, 12, 1)): date(2026, 11, 24),
+    ("JohnsHopkins", date(2026, 12, 7)): date(2026, 12, 1),
 }
 
 # --- Per-cell "ignore earlier activity" gate --------------------------------
@@ -1406,6 +1412,10 @@ CELL_ACTIVITY_AFTER = {
     # 11/16-17 run (11/10 delivery); 11/24 ignores today's 11/23 run.
     ("JohnsHopkins", date(2026, 11, 17)): date(2026, 11, 17),
     ("JohnsHopkins", date(2026, 11, 24)): date(2026, 11, 23),
+    # 2026-12-09 per user: 12/1 ignores the 11/30-12/1 run (11/24 delivery);
+    # 12/8 ignores the 12/5-12/7 run (12/1 delivery) — 20261208 set not loading.
+    ("JohnsHopkins", date(2026, 12, 1)): date(2026, 12, 1),
+    ("JohnsHopkins", date(2026, 12, 8)): date(2026, 12, 7),
 }
 
 # --- Monthly cert-to-month reattribution ------------------------------------
