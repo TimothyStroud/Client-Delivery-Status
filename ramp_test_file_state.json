@@ -1,5 +1,5 @@
 {
- "last_id": 7400760,
+ "last_id": 7409280,
  "posted": [
   "\\\\websftp\\clients\\users\\oscar\\inbound|test_oscar_monthly_subrogation_20261207.csv|2026-12-07 10:01:00",
   "\\\\trgllc\\shares\\rawlingsoutbound\\subro\\molina\\passfile\\logged|raw_audit_subro_member_test.txt|2026-12-07 11:08:00",
@@ -8,6 +8,8 @@
   "\\\\websftp1\\clients\\users\\bcbsnc\\inbound|test_20261201_1003_1178_cobmemberload_282_a_f_1_t.txt.pgp|2026-12-08 11:20:00",
   "\\\\websftp1\\clients\\users\\bcbsnc\\inbound|test_20261201_1003_1180_cobmemberload_18_a_f_1_t.txt.pgp|2026-12-08 11:18:00",
   "\\\\trgdatacap2\\edrive\\project\\watch\\_temp6832|test_20261201_1003_1178_cobmemberload_282_a_f_1_t.txt.pgp|2026-12-08 12:14:00",
-  "\\\\trgdatacap2\\edrive\\project\\watch\\_temp1010|test_20261201_1003_1180_cobmemberload_18_a_f_1_t.txt.pgp|2026-12-08 12:14:00"
+  "\\\\trgdatacap2\\edrive\\project\\watch\\_temp1010|test_20261201_1003_1180_cobmemberload_18_a_f_1_t.txt.pgp|2026-12-08 12:14:00",
+  "\\\\trgdatacap2\\edrive\\_incoming\\clients\\admin\\automated testing|cigna2rg_test.zip|2026-12-10 15:33:00",
+  "\\\\trgdatacap2\\edrive\\_incoming\\clients\\admin\\automated testing|claims.proclaim.test.zip|2026-12-10 15:33:00"
  ]
 }
