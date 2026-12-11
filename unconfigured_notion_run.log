@@ -260,3 +260,6 @@ The cheap-path anchor (`</details>\n### Weekly Team Wins (Thursday)`) didn't mat
 
 The cheap-path anchor failed because the page uses `<toggle>` tags, so I anchored on the last toggle's closing tags instead. Notion converted the legacy `<details>` tags on the new block automatically. I did not re-fetch the page after the edits, so the new toggle's rendering is unchecked.
 ==== Fri 12/11/2026  7:00:02.48 ==== 
+12/11/26 - 178 Records Unconfigured: I inserted that toggle after the 12/10 toggle and pruned the oldest daily toggle, 12/4/26 - 168 Records, which leaves seven (12/5 to 12/11). I didn't re-fetch the page to confirm the final state.
+
+The cheap anchor failed. The page stores toggles as `<toggle>`, so I used `insert_content` before the "Weekly Team Wins" heading instead. Notion converted the `<details>` markup to `<toggle>` on insert.
