@@ -21,9 +21,9 @@ Daily Unconfigured Files Notion update. Work silently and do not ask any questio
    If that call fails (anchor not found or not unique), THEN notion-fetch the page and
    anchor on the last existing toggle's closing tag instead.
 
-3. KEEP ONLY THE SEVEN MOST RECENT DAILY TOGGLES. After inserting, if there are more
-   than seven, delete the oldest ones (one update_content call per toggle, replacing
-   that whole `<details>...</details>` block with an empty new_str) so exactly seven
+3. KEEP ONLY THE THREE MOST RECENT DAILY TOGGLES. After inserting, if there are more
+   than three, delete the oldest ones (one update_content call per toggle, replacing
+   that whole `<details>...</details>` block with an empty new_str) so exactly three
    days remain. You will need to notion-fetch the page to do this accurately.
 
 4. Print one line only: the summary line (date + record count) and which day's toggle,
