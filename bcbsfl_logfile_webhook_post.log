@@ -11,3 +11,9 @@
 [2026-12-10 11:00:07] posted qid 1519869 via urllib; marked ['1519869']
 [2026-12-10 17:30:04] posted qid 1520306 via urllib; marked ['1520306']
 [2026-12-11 10:10:04] posted qid 1520994 via urllib; marked ['1520994']
+[2026-12-11 19:30:31] helper failed: sqlcmd failed: Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : Named Pipes Provider: Could not open a connection to SQL Server [64]. .
+Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : Login timeout expired.
+Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : A network-related o
+[2026-12-11 19:40:10] helper failed: sqlcmd failed: Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : Named Pipes Provider: Could not open a connection to SQL Server [2]. .
+Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : Login timeout expired.
+Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : A network-related or
