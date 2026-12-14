@@ -1326,6 +1326,13 @@ MANUAL_OVERRIDES = {
     # paint ✓, so pin "L" until the Snap completes, then remove this pin (the
     # auto ✓ takes over). 8/17 (tape 11760) loaded 12/01 + snapped 12/02 -> ✓.
     ("TuftsRx",       date(2026, 8, 24)):  "L",
+    # 2026-12-14 per user: "UPMC for 12/11 was certified today. The 12/17
+    # delivery is currently loading." UPMC is weekly Thu, so the "12/11"
+    # delivery is the Thu 12/10 cell (was a pink "!"); the auto cert placement
+    # had put today's 12/14 cert on Thu 12/17 instead. Pin both; swap 12/17's
+    # "L" for its cert date once it lands.
+    ("UPMC",          date(2026, 12, 10)): date(2026, 12, 14),
+    ("UPMC",          date(2026, 12, 17)): "L",
     # (JHHC 11/17 "" pin removed 2026-11-23 — 11/23's load is the 11/17
     # delivery; CELL_ACTIVITY_AFTER now masks the 11/16-17 run on that cell.)
     # EmblemRx (weekly Wed): per user 2026-11-17, check 'EmblemRx Claims 0100
