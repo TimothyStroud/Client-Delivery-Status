@@ -268,3 +268,6 @@ The cheap anchor failed. The page stores toggles as `<toggle>`, so I used `inser
 
 I didn't re-fetch the page after the prune to confirm the result. Both Notion updates returned success.
 ==== Tue 12/15/2026  7:00:05.17 ==== 
+12/15/26 – 20 Records Unconfigured, inserted. I pruned the 12/10/26 (174 records) toggle, which leaves 12/11, 12/14 and 12/15.
+
+I didn't re-fetch the page after the prune. The first insert came back with only a legacy-markup warning (`<details>` auto-converted to `<toggle>`), and the delete returned no error.
