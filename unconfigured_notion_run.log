@@ -267,3 +267,4 @@ The cheap anchor failed. The page stores toggles as `<toggle>`, so I used `inser
 12/14/26 – 36 records unconfigured; I inserted that day's toggle and pruned the 12/9/26 toggle, leaving 12/10, 12/11 and 12/14.
 
 I didn't re-fetch the page after the prune to confirm the result. Both Notion updates returned success.
+==== Tue 12/15/2026  7:00:05.17 ==== 
