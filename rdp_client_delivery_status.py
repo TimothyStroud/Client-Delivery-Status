@@ -7591,6 +7591,65 @@ body.search-active td.client-cell.match-cell { opacity: 1; background: #fffbe8; 
     return head + body
 
 
+DASHBOARD_JSON_SCHEMA = 1
+
+
+def build_dashboard_json(month_packs, today, s3_rows=None, generated=None):
+    """Structured sidecar for the client-delivery-status skill (added 2026-12-15).
+    Mirrors exactly what the HTML calendar renders (same month_packs, same
+    alert→"!" rule) so the skill never has to scrape HTML. Bump
+    DASHBOARD_JSON_SCHEMA on any breaking change and update the skill's
+    cds_lookup.py (both ~/.claude/skills and the trgdatacap2 share)."""
+    cells = []
+    for pack in month_packs:
+        mkey = f"{pack['year']}-{pack['month']:02d}"
+        holidays = pack.get("holidays") or {}
+        for week_no, wk in enumerate(pack["weeks"], start=1):
+            for sec_key in ("daily", "weekly", "monthly", "kaiser"):
+                plan = pack["sections"].get(sec_key) or {}
+                for i, d in enumerate(wk):
+                    if d is None:
+                        continue
+                    for row in plan.get(d, []):
+                        name, marker, alert = row[0], row[1], row[2]
+                        if not name:
+                            continue
+                        highlight = row[3] if len(row) > 3 else None
+                        link = row[4] if len(row) > 4 else None
+                        if isinstance(marker, date):
+                            mtxt, cert = marker.strftime("%m/%d/%y"), marker.isoformat()
+                        else:
+                            mtxt, cert = (marker or ""), None
+                        if alert and not mtxt:
+                            mtxt = "!"
+                        cells.append({
+                            "month": mkey, "week": week_no, "section": sec_key,
+                            "weekday": WEEKDAYS[i], "date": d.isoformat(),
+                            "holiday": holidays.get(d) or None,
+                            "client": name, "marker": mtxt, "cert_date": cert,
+                            "alert": bool(alert), "highlight": highlight,
+                            "link": link,
+                        })
+    s3 = []
+    for r in (s3_rows or []):
+        mins = None
+        if r.get("start"):
+            mins = max(0, int((r["end"] - r["start"]).total_seconds() // 60))
+        s3.append({"date": r["end"].date().isoformat(),
+                   "finished": r["end"].strftime("%Y-%m-%d %H:%M:%S"),
+                   "client": r["client"], "type": r["kind"], "job": r["job"],
+                   "status": r["status"], "runtime_min": mins})
+    return {
+        "schema": DASHBOARD_JSON_SCHEMA,
+        "generated": generated or datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "today": today.isoformat(),
+        "months": [f"{p['year']}-{p['month']:02d}" for p in month_packs],
+        "s3_since": S3_TAB_START.isoformat() if s3_rows is not None else None,
+        "cells": cells,
+        "s3": s3,
+    }
+
+
 def main():
     today = date.today()
     year, month = today.year, today.month
@@ -7894,6 +7953,25 @@ def main():
             print("[warn] HTML dashboard not written to any path")
     except Exception as e:
         print(f"[warn] HTML dashboard build failed: {e}")
+
+    # JSON sidecar for the client-delivery-status skill. Fully isolated: any
+    # failure here only warns; the xlsx/HTML above are already written.
+    # Atomic (tmp + os.replace) so a reader never sees a half-written file.
+    try:
+        payload = json.dumps(build_dashboard_json(month_packs, today, s3_rows=s3_rows),
+                             ensure_ascii=False, separators=(",", ":"))
+        for d in (OUTPUT_DIR, LOCAL_COPY_DIR):
+            p = os.path.join(d, "ClientDeliveryStatus.json")
+            try:
+                tmp = p + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write(payload)
+                os.replace(tmp, p)
+                print(f"[done] JSON sidecar: {p}")
+            except Exception as e:
+                print(f"[warn] JSON write failed for {p}: {e}")
+    except Exception as e:
+        print(f"[warn] JSON sidecar build failed: {e}")
 
     return out_path
 
