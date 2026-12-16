@@ -272,3 +272,6 @@ I didn't re-fetch the page after the prune to confirm the result. Both Notion up
 
 I didn't re-fetch the page after the prune. The first insert came back with only a legacy-markup warning (`<details>` auto-converted to `<toggle>`), and the delete returned no error.
 ==== Wed 12/16/2026  7:00:03.44 ==== 
+12/16/26 - 22 Records Unconfigured: I inserted the toggle after the 12/15 one and pruned the 12/11 toggle, so 12/14, 12/15 and 12/16 remain. I didn't re-fetch the page to check the result.
+
+The cheap anchor failed because the page uses `<toggle>` tags, so I anchored on the last toggle's closing tags instead. Notion auto-converted the `<details>` block to toggles and returned a deprecation warning for both tags, which I left as is.
