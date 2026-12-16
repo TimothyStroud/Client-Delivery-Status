@@ -828,6 +828,11 @@ def file_gate_satisfied(directory, pattern):
 # express on their own (e.g. retroactively assigning a cert date to a Friday
 # cell, or marking a known deployment-blocked Wednesday).
 MANUAL_OVERRIDES = {
+    # 2026-12-16 per user: "Mark CignaPower with 12/15/26. We'll certify it with
+    # that date once the issue is resolved." Cert 1356161 (ADO 996852) is stuck at
+    # 'Chimera - Ready for Validation' (DH validation stuck), so it can't certify
+    # yet; Tim cleared delivery 12/15. Pin the Mon 12/14 cell to 12/15/26.
+    ("CignaPower",    date(2026, 12, 14)): date(2026, 12, 15),
     # 2026-09-14 per user: "Cambia certified is for the 8/24/26 cell." The DHT
     # cert (CertTimestamp 2026-09-14 09:13, StatTimestamp 9/12) auto-placed on
     # the 9/7 AND 9/14 weeks, so the one cert showed in three cells. Pin it to
