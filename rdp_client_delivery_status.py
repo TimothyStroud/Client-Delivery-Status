@@ -644,6 +644,9 @@ LOAD_NAME_REQUIRED = {
     # AetnaQNXT / AetnaQNXTRx: narrowed to the Masterload Load step 2026-06-08
     # so 'Masterload 0100 Stage' no longer trips L via the activity path.
     "AetnaQNXTRx":       ("masterload 0110 load",),
+    # PremeraMedAdvVIS 2026-12-16 per user ("isn't loading, only staging"):
+    # only the 0110 Load counts — the 0100 Stage was painting L.
+    "PremeraMedAdvVIS":  ("medadvvis 0110 load",),
     "AetnaQNXT":         ("masterload 0110 load",),
     # WellpointEdwardRx: narrowed to the two Claims Load steps 2026-06-08 so
     # 'Claims 0100 Stage' / 'Claims HealthSun 0120 Stage' no longer trip L.
@@ -1727,6 +1730,21 @@ MONTHLY_ONLY_WHEN_ACTIVE = {"HumanaRx", "Molina"}
 # date(...) which renders as a pinned cert date (MM/DD/YY, no pink) — used to
 # stamp a same-day catch-up cert onto months the auto lookup can't attribute.
 MONTHLY_MONTH_MARKER_OVERRIDES = {
+    # 2026-12-16 per user: "Kaiser Amb feeds are done loading - I will Snap
+    # tonight and certify tomorrow." Show ✓ on all seven December Amb cells
+    # (Kaiser_AmbM was showing a stale "Load Failure"). Step 1 cert auto-wins
+    # tomorrow, so these self-clear.
+    ("Kaiser_AmbCO", 2026, 12): "✓",
+    ("Kaiser_AmbGA", 2026, 12): "✓",
+    ("Kaiser_AmbHI", 2026, 12): "✓",
+    ("Kaiser_AmbM",  2026, 12): "✓",
+    ("Kaiser_AmbN",  2026, 12): "✓",
+    ("Kaiser_AmbNW", 2026, 12): "✓",
+    ("Kaiser_AmbS",  2026, 12): "✓",
+    # 2026-12-16 per user: "PremeraMedAdvVIS isn't loading, only staging."
+    # 'Premera MedAdvVIS 0100 Stage' was painting L. A December cert auto-wins;
+    # REMOVE once 'Premera MedAdvVIS 0110 Load' starts so the real L can show.
+    ("PremeraMedAdvVIS", 2026, 12): "Staging",
     # 2026-12-02: CareFirstRx's 12/02 cert is the NOVEMBER delivery (remapped via
     # MONTHLY_CERT_MONTH_REMAP). Hold December at "No Data" so the November
     # delivery's 11/30 load / 12/02 snap can't paint "L"/"✓" on December's cell.
