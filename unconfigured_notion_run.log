@@ -280,3 +280,7 @@ The cheap anchor failed because the page uses `<toggle>` tags, so I anchored on 
 ==== Fri 12/18/2026  7:00:03.12 ==== 
 12/18/26 – 21 Records Unconfigured. I inserted that day's toggle and pruned the 12/15/26 toggle, so 12/16, 12/17 and 12/18 remain. I didn't re-fetch the page afterward to check the result.
 ==== Sat 12/19/2026  7:00:04.64 ==== 
+12/19/26 - 21 Records Unconfigured. I inserted that toggle and pruned the 12/16 toggle, so 12/17, 12/18 and 12/19 remain.
+
+The cheap-path anchor didn't match on the first try, so I fetched the page and used a before-heading insert instead. I haven't re-fetched the page to check the final layout.
+==== Sun 12/20/2026  7:00:05.43 ==== 
