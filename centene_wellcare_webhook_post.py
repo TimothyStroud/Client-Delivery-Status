@@ -26,6 +26,9 @@ RAMP_SQL_SERVER = 'TRGUTIL10'
 RAMP_OK = ('Successful', 'Resolved')
 MAX_FILES = 25
 CUTOFF = datetime(2026, 10, 5)  # ignore runs started before this (user 2026-10-06)
+# Groups whose Ready Stage jobs use the :dizzy: icon (💫, instead of :bonesaw-is-ready:) and list
+# the files the open ValidateFileSet task is still waiting on (user 2026-12-21)
+FILE_WAIT_GROUPS = {'centenemed'}
 
 # key: (title, emoji, [(JobId, name), ...])
 GROUPS = {
@@ -126,7 +129,42 @@ def staged_files(jobid, since=None):
     return files, expected
 
 
-def job_line(name, j):
+def outstanding_files(jobid):
+    """[(mask, required)] for the files the newest queue entry's open ValidateFileSet
+    task lists that have not arrived (no non-Staged FileLog row for that FileId since the
+    previous run of this job ended). required = mincount >= 1 (the job waits on it)."""
+    try:
+        out = subprocess.run(['sqlcmd', '-S', RAMP_SQL_SERVER, '-d', 'RAMP', '-E', '-y', '0', '-Q',
+                              f"SET NOCOUNT ON; SELECT TOP 1 CAST(JobXML AS nvarchar(max)) FROM ramp.Queue "
+                              f"WHERE JobId = {int(jobid)} ORDER BY QueueId DESC"],
+                             capture_output=True, text=True, timeout=120).stdout
+    except Exception:
+        return []
+    m = re.search(r'<task[^>]*taskname="ValidateFileSet"[^>]*status="([^"]*)"[^>]*>(.*?)</task>', out, re.S)
+    if not m or m.group(1) == 'complete':
+        return []
+    want = {}
+    for fid, inner in re.findall(r'<file fileid="(\d+)"[^>]*>(.*?)</file>', m.group(2), re.S):
+        mc = re.search(r'<mincount>(\d+)</mincount>', inner)
+        want[int(fid)] = (int(mc.group(1)) if mc else 1) >= 1
+    if not want:
+        return []
+    ids = ','.join(map(str, want))
+    prev = ramp_sql(f"SELECT CONVERT(varchar(19), MAX(EndDate), 120) FROM ramp.Queue WHERE JobId = {int(jobid)} "
+                    f"AND QueueId < (SELECT MAX(QueueId) FROM ramp.Queue WHERE JobId = {int(jobid)})")
+    since = to_dt(prev[0][0]) if prev and prev[0] and prev[0][0] != 'NULL' else None
+    if not since:
+        return []
+    got = {int(r[0]) for r in ramp_sql(f"SELECT DISTINCT FileId FROM ramp.FileLog WHERE FileId IN ({ids}) "
+                                       f"AND ISNULL(Status,'') <> 'Staged' AND LogDate > '{since:%Y-%m-%d %H:%M:%S}'")
+           if r and r[0].isdigit()}
+    masks = {int(r[0]): r[1] for r in ramp_sql(f"SELECT FileId, FileMask FROM config.[File] WHERE FileId IN ({ids})")
+             if len(r) >= 2 and r[0].isdigit()}
+    return sorted(((masks.get(f, f'FileId {f}'), req) for f, req in want.items() if f not in got),
+                  key=lambda x: (not x[1], x[0]))
+
+
+def job_line(name, j, ready_icon=':bonesaw-is-ready:'):
     lr = (j or {}).get('LatestJobRun') or {}
     st, s, e = lr.get('Status') or 'Never run', lr.get('StartDate'), lr.get('EndDate')
     if e and st in RAMP_OK:
@@ -134,7 +172,7 @@ def job_line(name, j):
     elif e and st == 'Failed':
         icon, det = ':x:', f"started {fmt(s)} | ended {fmt(e)} - please investigate"
     elif s and not e:
-        icon = ':bonesaw-is-ready:' if st == 'Ready' and not name.endswith('Load') else ':loading:'
+        icon = ready_icon if st == 'Ready' and not name.endswith('Load') else ':loading:'
         det = f"started {fmt(s)} | not yet complete"
     elif lr and not s:
         icon, det = ':hourglass_flowing_sand:', "queued, not yet started"
@@ -305,7 +343,13 @@ def build(key, announced):
             if announced.get(str(jid)) == s:
                 continue
             finished[str(jid)] = s
-        block = job_line(nm, jobs.get(jid))
+        fw = key in FILE_WAIT_GROUPS
+        block = job_line(nm, jobs.get(jid), ':dizzy:' if fw else ':bonesaw-is-ready:')
+        if fw and not e and lr.get('Status') == 'Ready' and nm.endswith('Stage'):
+            miss = outstanding_files(jid)
+            if miss:
+                block += f"\nStill waiting on {len(miss)} file(s):\n" + "\n".join(
+                    f"{mask}" + ("" if req else " (optional - job will not wait for it)") for mask, req in miss)
         if not e:
             ag = agent_status(jid)
             if ag:
