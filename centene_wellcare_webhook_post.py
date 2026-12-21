@@ -28,7 +28,9 @@ MAX_FILES = 25
 CUTOFF = datetime(2026, 10, 5)  # ignore runs started before this (user 2026-10-06)
 # Groups whose Ready Stage jobs use the :dizzy: icon (💫, instead of :bonesaw-is-ready:) and list
 # the files the open ValidateFileSet task is still waiting on (user 2026-12-21)
-FILE_WAIT_GROUPS = {'centenemed'}
+FILE_WAIT_GROUPS = {'centenerx', 'fidelisrx', 'centenemed', 'fidelismed', 'healthnet',
+                    'qualchoice', 'wellcarerx', 'wellcaremed'}  # all groups since 12/21
+MAX_OPTIONAL_LISTED = 5  # more optional files than this missing -> just a count (WellCareRx lists 120)
 
 # key: (title, emoji, [(JobId, name), ...])
 GROUPS = {
@@ -143,6 +145,9 @@ def outstanding_files(jobid):
     m = re.search(r'<task[^>]*taskname="ValidateFileSet"[^>]*status="([^"]*)"[^>]*>(.*?)</task>', out, re.S)
     if not m or m.group(1) == 'complete':
         return []
+    # only when the job is really waiting on files: every task before ValidateFileSet is complete
+    if any(st != 'complete' for st in re.findall(r'<task[^>]*status="([^"]*)"', out[:m.start()])):
+        return []
     want = {}
     for fid, inner in re.findall(r'<file fileid="(\d+)"[^>]*>(.*?)</file>', m.group(2), re.S):
         mc = re.search(r'<mincount>(\d+)</mincount>', inner)
@@ -160,8 +165,12 @@ def outstanding_files(jobid):
            if r and r[0].isdigit()}
     masks = {int(r[0]): r[1] for r in ramp_sql(f"SELECT FileId, FileMask FROM config.[File] WHERE FileId IN ({ids})")
              if len(r) >= 2 and r[0].isdigit()}
-    return sorted(((masks.get(f, f'FileId {f}'), req) for f, req in want.items() if f not in got),
-                  key=lambda x: (not x[1], x[0]))
+    res = {}
+    for f, req in want.items():
+        if f not in got:
+            mk = masks.get(f, f'FileId {f}')
+            res[mk] = res.get(mk, False) or req
+    return sorted(res.items(), key=lambda x: (not x[1], x[0]))
 
 
 def job_line(name, j, ready_icon=':bonesaw-is-ready:'):
@@ -347,9 +356,13 @@ def build(key, announced):
         block = job_line(nm, jobs.get(jid), ':dizzy:' if fw else ':bonesaw-is-ready:')
         if fw and not e and lr.get('Status') == 'Ready' and nm.endswith('Stage'):
             miss = outstanding_files(jid)
-            if miss:
-                block += f"\nStill waiting on {len(miss)} file(s):\n" + "\n".join(
-                    f"{mask}" + ("" if req else " (optional - job will not wait for it)") for mask, req in miss)
+            reqd = [mk for mk, r in miss if r]
+            opt = [mk for mk, r in miss if not r]
+            lines = reqd + ([f"{mk} (optional - job will not wait for it)" for mk in opt]
+                            if len(opt) <= MAX_OPTIONAL_LISTED else
+                            [f"+{len(opt)} optional files not received (job will not wait for them)"])
+            if reqd or (opt and len(opt) <= MAX_OPTIONAL_LISTED):
+                block += f"\nStill waiting on {len(reqd) + len(opt)} file(s):\n" + "\n".join(lines)
         if not e:
             ag = agent_status(jid)
             if ag:
