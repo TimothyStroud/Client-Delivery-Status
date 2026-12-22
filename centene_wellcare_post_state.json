@@ -1,12 +1,12 @@
 {
  "qualchoice": "7415187aa0f0d87c5e81f81bbbdda94ce82db34e",
- "centenerx": "b3fb6fef7e66f66dbd207808a2f8f09f0ff9a9e7",
+ "centenerx": "42df6c9ba8574f2e92e06c008bb7c1e07cb90006",
  "fidelisrx": "5887bcd7741c68cc45b83eb76947a6a4da5460d4",
- "centenemed": "5c6cbee2454250abe579973e5468de0d392f31cb",
- "fidelismed": "9673dd6754a2c7d88df46a2cbd12e73ac6fc2137",
+ "centenemed": "6cad7bc596d939926479cf4af29dfbd268f78485",
+ "fidelismed": "f80e54e4852b951dc8180580400eadfa796bfec4",
  "healthnet": "5244ac295eadb40bbfaf0f4bbe9234878dd3a15e",
  "wellcarerx": "ae74cee3c4c01154c77a4c819ca2694910bf7b09",
- "wellcaremed": "6c67f78740a356b98bc96a99232a1941eafbc144",
+ "wellcaremed": "25c4164cbf96d924fd926ed39b5c0470e2a4c1b3",
  "announced": {
   "qualchoice": {
    "10741": "2026-12-15T04:45:21.003",
@@ -49,8 +49,8 @@
    "10633": "2026-12-17T09:50:11.91"
   },
   "wellcaremed": {
-   "10179": "2026-12-14T13:22:06.483",
-   "10180": "2026-12-14T17:20:09.92"
+   "10179": "2026-12-21T13:22:15.3",
+   "10180": "2026-12-21T13:58:15.49"
   },
   "centenerx": {
    "1955": "2026-12-21T07:58:14.197",
