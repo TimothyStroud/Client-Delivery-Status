@@ -1747,9 +1747,10 @@ MONTHLY_MONTH_MARKER_OVERRIDES = {
     ("Kaiser_AmbNW", 2026, 12): "✓",
     ("Kaiser_AmbS",  2026, 12): "✓",
     # 2026-12-16 per user: "PremeraMedAdvVIS isn't loading, only staging."
-    # 'Premera MedAdvVIS 0100 Stage' was painting L. A December cert auto-wins;
-    # REMOVE once 'Premera MedAdvVIS 0110 Load' starts so the real L can show.
-    ("PremeraMedAdvVIS", 2026, 12): "Staging",
+    # 2026-12-22 per user: December is the runout — show "Runout", moved to
+    # 12/22 (MONTHLY_PLACEMENT_DAY_OVERRIDES). Both Premera MedAdv feeds are
+    # retired from January 2027 (MONTHLY_RETIRED_FROM).
+    ("PremeraMedAdvVIS", 2026, 12): "Runout",
     # 2026-12-02: CareFirstRx's 12/02 cert is the NOVEMBER delivery (remapped via
     # MONTHLY_CERT_MONTH_REMAP). Hold December at "No Data" so the November
     # delivery's 11/30 load / 12/02 snap can't paint "L"/"✓" on December's cell.
@@ -2125,6 +2126,10 @@ MONTHLY_RETIRED_FROM = {
     # "Discontinued" cell (MONTHLY_PLACEMENT_OVERRIDES); drop the client from
     # September 2026 forward. May–Aug 2026 tabs keep their history.
     "NCState": (2026, 9),
+    # 2026-12-22 per user: "PremeraMedAdvRx & PremeraMedAdvVIS can be removed
+    # going forward." December 2026 is their last tab (VIS = "Runout" on 12/22).
+    "PremeraMedAdvRx": (2027, 1),
+    "PremeraMedAdvVIS": (2027, 1),
 }
 
 # Inverse of MONTHLY_RETIRED_FROM: new monthly clients that only start appearing
@@ -2368,6 +2373,8 @@ MONTHLY_EXPECTED_DAY_RANGE = {
 # told_otherwise True, so the sticky cache can't drag the row back onto the 9/3
 # cert day it was cached on before the remap existed.
 MONTHLY_PLACEMENT_DAY_OVERRIDES = {
+    # 2026-12-22 per user: PremeraMedAdvVIS December "Runout" moved to today.
+    ("PremeraMedAdvVIS", 2026, 12): date(2026, 12, 22),
     # ModaRx moved from the 2nd to the 1st on 2026-10-02 (see
     # MONTHLY_EXPECTED_DAY_RANGE). September 2026 already shipped with the row
     # on Wed 9/2 carrying the 8/31 cert date, so pin that month to the 2nd
