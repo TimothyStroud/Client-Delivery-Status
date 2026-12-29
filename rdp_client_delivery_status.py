@@ -1296,8 +1296,17 @@ MANUAL_OVERRIDES = {
     ("MMOHRx",        date(2026, 11, 17)): date(2026, 11, 24),
     # 2026-11-20 per user: EmblemRx 11/11 matches the 11/18 cert date.
     ("EmblemRx",      date(2026, 11, 11)): date(2026, 11, 18),
-    # 2026-11-20 per user: N/A for EmblemPrimeRx today.
-    ("EmblemPrimeRx", date(2026, 11, 20)): "N/A",
+    # 2026-12-29 per user: fill past EmblemPrimeRx cells from the 12/29 cert
+    # (certs 1357620-25, ADO 998586). Claims file date (Mon) -> that week's Fri
+    # cell: 11/16->11/20 (was "N/A"), 11/23->11/27, 12/07->12/11, 12/14->12/18,
+    # 12/21->12/25. The 11/09 file has no cell of its own (11/13 is the
+    # Implementation row). No 11/30 claims file was received (outreach 998629),
+    # so 12/4 keeps "Ramp Update". CELL_ACTIVITY_AFTER keeps this cert off 1/1.
+    ("EmblemPrimeRx", date(2026, 11, 20)): date(2026, 12, 29),
+    ("EmblemPrimeRx", date(2026, 11, 27)): date(2026, 12, 29),
+    ("EmblemPrimeRx", date(2026, 12, 11)): date(2026, 12, 29),
+    ("EmblemPrimeRx", date(2026, 12, 18)): date(2026, 12, 29),
+    ("EmblemPrimeRx", date(2026, 12, 25)): date(2026, 12, 29),
     # 2026-11-30 per user: "Add 11/25/26 to Kaiser_NW on 11/26/26".
     ("Kaiser_NW",     date(2026, 11, 26)): date(2026, 11, 25),
     # 2026-11-30 per user: CenteneRx certified today for the 11/27 delivery.
@@ -1436,6 +1445,9 @@ CELL_ACTIVITY_AFTER = {
     ("JohnsHopkins", date(2026, 12, 8)): date(2026, 12, 7),
     # 2026-12-15: 12/15 ignores the 12/14-12/15 run (12/8 delivery).
     ("JohnsHopkins", date(2026, 12, 15)): date(2026, 12, 15),
+    # 2026-12-29: the 12/28 snap + 12/29 cert cover files through 12/21 (the
+    # 12/25 cell and earlier); 1/1/27 waits for its own delivery.
+    ("EmblemPrimeRx", date(2027, 1, 1)): date(2026, 12, 29),
 }
 
 # --- Monthly cert-to-month reattribution ------------------------------------
