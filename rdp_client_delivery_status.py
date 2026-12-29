@@ -1301,7 +1301,8 @@ MANUAL_OVERRIDES = {
     # cell: 11/16->11/20 (was "N/A"), 11/23->11/27, 12/07->12/11, 12/14->12/18,
     # 12/21->12/25. The 11/09 file has no cell of its own (11/13 is the
     # Implementation row). No 11/30 claims file was received (outreach 998629),
-    # so 12/4 keeps "Ramp Update". CELL_ACTIVITY_AFTER keeps this cert off 1/1.
+    # so 12/4 is left unpinned and shows the normal pink "!" (per user
+    # 2026-12-29: no "Ramp Update"; missing file = "!"). CELL_ACTIVITY_AFTER keeps this cert off 1/1.
     ("EmblemPrimeRx", date(2026, 11, 20)): date(2026, 12, 29),
     ("EmblemPrimeRx", date(2026, 11, 27)): date(2026, 12, 29),
     ("EmblemPrimeRx", date(2026, 12, 11)): date(2026, 12, 29),
@@ -1323,11 +1324,6 @@ MANUAL_OVERRIDES = {
     # 2026-12-02 per user: WebTPA 11/27 not sent by client; it rides in the
     # 12/4 file (pin 11/27 to the 12/4 cert date once that cert lands).
     ("WebTPA",        date(2026, 11, 27)): "In 12/4 File",
-    # 2026-12-02 per user: EmblemRx 12/2 = Ramp Update.
-    ("EmblemRx",      date(2026, 12, 2)):  "Ramp Update",
-    # 2026-12-03 per user: "Mark EmblemPrimeRx with 'Ramp Update'" (weekly Fri
-    # 12/4 cycle).
-    ("EmblemPrimeRx", date(2026, 12, 4)):  "Ramp Update",
     # 2026-12-03 per user: CenteneRx 12/4 delivery is still loading Elig
     # ('Centene RX 0110 Eligibility CNC Load', running since 11/30 07:43).
     # LOAD_NAME_REQUIRED limits the auto "L" to 'claims load', so pin it; swap
@@ -2519,6 +2515,9 @@ BLANK_BEFORE = {
 # ADDITIONAL_ENTRIES when one actually arrives).
 BLANK_FROM = {
     "ElevanceMMMRx": date(2026, 7, 13),
+    # Per user 2026-12-29: remove EmblemRx from 12/1/26 forward (run-out;
+    # replaced by EmblemPrimeRx).
+    "EmblemRx": date(2026, 12, 1),
 }
 
 # Clients whose "is delivered" signal is exclusively from TRGETL3 tape loads.
