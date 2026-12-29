@@ -1002,3 +1002,7 @@
 [2026-12-29 10:55:03] ok: 0 candidate rows, 0 posted, last_id 7458896
 [2026-12-29 11:25:03] ok: 0 candidate rows, 0 posted, last_id 7458896
 [2026-12-29 11:55:03] ok: 0 candidate rows, 0 posted, last_id 7458896
+[2026-12-29 12:25:03] posted FileLogId 7476896 Test_Medica_Rawlings_Eligibility_20261221_20261227.txt.pgp via urllib
+[2026-12-29 12:25:03] ok: 1 candidate rows, 1 posted, last_id 7476896
+[2026-12-29 12:55:03] ok: 0 candidate rows, 0 posted, last_id 7476896
+[2026-12-29 13:25:03] ok: 0 candidate rows, 0 posted, last_id 7476896
