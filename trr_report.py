@@ -30,6 +30,10 @@ EXPECTED_SET = set(EXPECTED)
 MISSING_DELAY_DAYS = 7
 _missing_cutoff = date.today() - timedelta(days=MISSING_DELAY_DAYS)
 
+# Run dates Centene confirmed are not expected (per user 2026-12-30). 12/25 is listed
+# because this report has no federal-holiday exclusion.
+NOT_EXPECTED = {date(2026, 12, 25), date(2026, 12, 26), date(2026, 12, 28)}
+
 QUERIES = {
     '2025': "SET NOCOUNT ON; SELECT [FileName] FROM [WellcareRx].[etl].[tape] T (nolock) JOIN [WellcareRx].[config].[Table] F (nolock) ON t.TableID = f.TableID WHERE f.[TableName] in ('TRR') and [FileName] like '%D25%'",
     '2026': "SET NOCOUNT ON; SELECT [FileName] FROM [WellcareRx].[etl].[tape] T (nolock) JOIN [WellcareRx].[config].[Table] F (nolock) ON t.TableID = f.TableID WHERE f.[TableName] in ('TRR') and [FileName] like '%D26%'",
@@ -105,7 +109,8 @@ def build_year_section(year, present, unexpected):
     # One-week delay: exclude dates within the last 7 days from the missing table.
     dates_with_missing = [(d, EXPECTED_SET - present[d]) for d in all_dates
                           if (EXPECTED_SET - present[d])
-                          and yymmdd_to_date(d) and yymmdd_to_date(d) <= _missing_cutoff]
+                          and yymmdd_to_date(d) and yymmdd_to_date(d) <= _missing_cutoff
+                          and yymmdd_to_date(d) not in NOT_EXPECTED]
     dates_complete     = [d for d in all_dates if not (EXPECTED_SET - present[d])]
 
     # --- Missing contracts table ---
@@ -140,7 +145,8 @@ def build_year_section(year, present, unexpected):
     all_mon_sat     = mon_sat_dates(year, all_dates)
     present_as_date = {yymmdd_to_date(d) for d in all_dates}
     # One-week delay: exclude Mon-Sat gaps within the last 7 days.
-    no_file_dates   = [d for d in all_mon_sat if d not in present_as_date and d <= _missing_cutoff]
+    no_file_dates   = [d for d in all_mon_sat if d not in present_as_date and d <= _missing_cutoff
+                       and d not in NOT_EXPECTED]
 
     if no_file_dates:
         gap_badge = ('background:#f3e5f5;color:#6a1b9a;padding:2px 6px;border-radius:3px;'
@@ -159,7 +165,7 @@ def build_year_section(year, present, unexpected):
     day_missing = {}
     for d in all_dates:
         dt = yymmdd_to_date(d)
-        if dt and dt <= _missing_cutoff:
+        if dt and dt <= _missing_cutoff and dt not in NOT_EXPECTED:
             miss = EXPECTED_SET - present[d]
             if miss:
                 day_missing[dt] = sorted(miss)
@@ -185,7 +191,7 @@ def build_year_section(year, present, unexpected):
             f'Missing deliveries by contract ({len(_cm_rows)}, ordered by contract number):</p>'
             f'<p style="color:#555;font-size:11px;margin:0 0 6px 0;">Pivot of the same missing data above '
             f'&mdash; no-file gap days count all {len(EXPECTED)} expected contracts as missing; the last 7 days '
-            f'(1-week delay) are already excluded. Contracts with zero misses are omitted.</p>'
+            f'(1-week delay) and 12/25, 12/26 and 12/28/2026 (not expected, per Centene) are already excluded. Contracts with zero misses are omitted.</p>'
             f'<table style="border-collapse:collapse;width:100%;min-width:600px;margin-bottom:16px;">'
             f'<thead><tr>{bycontract_thead}</tr></thead><tbody>{"".join(_cm_rows)}</tbody></table>'
         )
