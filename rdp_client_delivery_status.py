@@ -68,6 +68,18 @@ ALL_CLIENTS_FILL_CHECKMARK = {
 }
 # Project-folder copy (canonical filename — overwritten each run).
 LOCAL_COPY_DIR = r"C:\Users\tls2\.claude\projects\H--"
+# Rolling dashboard window (per user 2026-12-31: "Keep the main page with a
+# recurring 13 months. Once a month is ready to be dropped, add an Archived tab").
+# The main page shows the current month + the 12 before it; older months move to
+# the Archived tab. Only the current and previous month are recomputed. Every
+# month's result is saved in MONTH_STORE_DIR on each run, so when a month stops
+# being recomputed its last saved result is what the dashboard keeps showing
+# (the live sources only reach back ~3 months and can't rebuild it).
+# To correct a CLOSED month, edit its YYYY-MM.json there; or delete the file to
+# force a rebuild from live data (older cells may be lost).
+MAIN_MONTHS = 13
+FIRST_MONTH = (2026, 1)      # no dashboard data before this month
+MONTH_STORE_DIR = os.path.join(LOCAL_COPY_DIR, "cds_month_store")
 # OneDrive copy with fixed filename so a single Notion link stays valid run-to-run.
 ONEDRIVE_COPY_PATH = r"C:\Users\tls2\OneDrive - Machinify\Documents\Reports\ClientDeliveryStatus.xlsx"
 
@@ -3425,7 +3437,7 @@ def fetch_aetna_nmsp_loads(since):
         "SELECT CONVERT(varchar(23), ImportStartDate, 121) AS Started, "
         "ISNULL(CONVERT(varchar(23), ImportCompleteDate, 121), '') AS Done "
         "FROM [cmse_new].[dbo].[SourceLog] WITH (NOLOCK) "
-        "WHERE EntryName LIKE '%MMSEA\\Aetna\\2026\\NonMSP%' "
+        "WHERE EntryName LIKE '%MMSEA\\Aetna\\20[0-9][0-9]\\NonMSP%' "
         f"AND ImportStartDate >= '{since.isoformat()}' "
         "ORDER BY ImportStartDate"
     )
@@ -4980,6 +4992,100 @@ def us_federal_holidays(year):
     out[nth_weekday(10, 0, 2)]  = "Indigenous Peoples' Day"   # 2nd Mon Oct
     out[nth_weekday(11, 3, 4)]  = "Thanksgiving"          # 4th Thu Nov
     return out
+
+
+def tab_holidays(year):
+    """Holidays for a month tab. Includes the adjacent years because a boundary
+    week can show the other year's dates (1/1/27 sits on the December 2026 tab)."""
+    out = {}
+    for y in (year - 1, year, year + 1):
+        out.update(us_federal_holidays(y))
+    return out
+
+
+def shift_month(ym, n):
+    """(year, month) moved by n months."""
+    i = ym[0] * 12 + ym[1] - 1 + n
+    return i // 12, i % 12 + 1
+
+
+def dashboard_months(today):
+    """Return (main, archived, live) lists of (year, month), oldest first.
+
+    main     = the MAIN_MONTHS tabs ending with the current month. If this week
+               is rendered on NEXT month's tab (see month_weeks, e.g. Mon 5/31/27),
+               the window ends there so today is always on the main page.
+    archived = everything older, back to FIRST_MONTH.
+    live     = recomputed every run: previous month onward (late certs).
+    """
+    cur = (today.year, today.month)
+    last, nxt = cur, shift_month(cur, 1)
+    if any(today in wk for wk in month_weeks(*nxt)):
+        last = nxt
+    main = [ym for ym in (shift_month(last, -i) for i in range(MAIN_MONTHS - 1, -1, -1))
+            if ym >= FIRST_MONTH]
+    archived, ym = [], FIRST_MONTH
+    while ym < main[0]:
+        archived.append(ym)
+        ym = shift_month(ym, 1)
+    prev = shift_month(cur, -1)
+    return main, archived, [m for m in main if m >= prev]
+
+
+def _month_store_path(ym):
+    return os.path.join(MONTH_STORE_DIR, f"{ym[0]}-{ym[1]:02d}.json")
+
+
+def load_stored_month(ym):
+    """Saved result for a month: {sections, weeks, s3 (list or None)}, or None."""
+    try:
+        with open(_month_store_path(ym), encoding="utf-8") as f:
+            raw = json.load(f)
+
+        def cell(v):
+            return date.fromisoformat(v["date"]) if isinstance(v, dict) else v
+        sections = {k: {date.fromisoformat(d): [tuple(cell(v) for v in row) for row in rows]
+                        for d, rows in days.items()}
+                    for k, days in raw["sections"].items()}
+        weeks = [[date.fromisoformat(d) if d else None for d in wk] for wk in raw["weeks"]]
+        s3 = raw.get("s3")
+        if s3 is not None:
+            for r in s3:
+                for k in ("start", "end"):
+                    r[k] = datetime.fromisoformat(r[k]) if r[k] else None
+        return {"sections": sections, "weeks": weeks, "s3": s3}
+    except FileNotFoundError:
+        return None
+    except Exception as e:
+        print(f"[warn] month store unreadable for {ym[0]}-{ym[1]:02d}: {e}")
+        return None
+
+
+def save_stored_month(ym, sections, weeks, s3):
+    """Atomically save one month's rendered result (see MONTH_STORE_DIR)."""
+    def cell(v):
+        return {"date": v.strftime("%Y-%m-%d")} if isinstance(v, date) else v
+    raw = {
+        "month": f"{ym[0]}-{ym[1]:02d}",
+        "saved": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "weeks": [[d.isoformat() if d else None for d in wk] for wk in weeks],
+        "sections": {k: {d.isoformat(): [[cell(v) for v in row] for row in rows]
+                         for d, rows in days.items()}
+                     for k, days in sections.items()},
+        "s3": None if s3 is None else [
+            dict(r, start=r["start"].isoformat() if r["start"] else None,
+                 end=r["end"].isoformat()) for r in s3],
+    }
+    os.makedirs(MONTH_STORE_DIR, exist_ok=True)
+    tmp = _month_store_path(ym) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(raw, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, _month_store_path(ym))
+
+
+def count_certs(sections):
+    return sum(1 for days in sections.values() for rows in days.values()
+               for row in rows if isinstance(row[1], date))
 
 
 def nmsp_mmsea_date(year, month):
@@ -6596,7 +6702,7 @@ def _section_label_row(ws, cur_row, text):
 
 
 def write_weekly_stacked(ws, year, month, sections, weeks, today):
-    holidays = us_federal_holidays(year)
+    holidays = tab_holidays(year)
     cur_row = 1
     week_no = 0
     for wk in weeks:
@@ -7376,21 +7482,33 @@ def _render_s3_panel_html(year, month, s3_rows, today):
     return "".join(out)
 
 
-def build_dashboard_html(month_packs, today, current_month_name, s3_rows=None):
+def build_dashboard_html(month_packs, today, current_month_name, s3_rows=None,
+                         archived_packs=None):
     """Render the dashboard HTML.
     month_packs: list of dicts {name, year, month, sections, weeks, holidays}
+    archived_packs: same, for months older than the main window. They (and their
+    S3 months) are picked from a dropdown on the Archived tab, which only exists
+    once there is something in it.
     """
     import calendar as _cal_mod
 
     tabs_html = []
     panels_html = []
-    for mp in month_packs:
+    archived_packs = archived_packs or []
+    column = {(mp["year"], mp["month"]): i for i, mp in enumerate(month_packs, start=1)}
+    arch_opts = {"Delivery calendar": [], "S3 jobs": []}
+    for mp in archived_packs + month_packs:
+        archived = (mp["year"], mp["month"]) not in column
         is_current = (mp["name"] == current_month_name)
         active = " active" if is_current else ""
         tab_id = f'tab-{mp["name"].replace(" ", "-")}'
-        tabs_html.append(
-            f'<button class="tab{active}" data-target="{tab_id}">'
-            f'{_html_escape(mp["name"])}</button>')
+        if archived:
+            arch_opts["Delivery calendar"].append((tab_id, mp["name"]))
+        else:
+            tabs_html.append(
+                f'<button class="tab{active}" data-target="{tab_id}" '
+                f'style="grid-column:{column[(mp["year"], mp["month"])]};grid-row:1">'
+                f'{_html_escape(mp["name"])}</button>')
 
         week_blocks = []
         for week_no, wk in enumerate(mp["weeks"], start=1):
@@ -7406,15 +7524,33 @@ def build_dashboard_html(month_packs, today, current_month_name, s3_rows=None):
         y, m = S3_TAB_START.year, S3_TAB_START.month
         while (y, m) <= (today.year, today.month):
             tab_id = f"tab-s3-{y}-{m:02d}"
-            tabs_html.append(
-                f'<button class="tab s3-tab" data-target="{tab_id}" '
-                f'style="grid-column:{m};grid-row:2">'
-                f'S3 {_cal_mod.month_abbr[m]} {y}</button>')
+            if (y, m) in column:
+                tabs_html.append(
+                    f'<button class="tab s3-tab" data-target="{tab_id}" '
+                    f'style="grid-column:{column[(y, m)]};grid-row:2">'
+                    f'S3 {_cal_mod.month_abbr[m]} {y}</button>')
+            else:
+                arch_opts["S3 jobs"].append((tab_id, f"S3 {_cal_mod.month_name[m]} {y}"))
             panels_html.append(
                 f'<section class="month-panel" id="{tab_id}">'
                 f'<div class="week-label">S3 Jobs — {_cal_mod.month_name[m]} {y}</div>'
                 f'{_render_s3_panel_html(y, m, s3_rows, today)}</section>')
             y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+
+    if archived_packs:
+        tabs_html.append(
+            '<button class="tab arch-tab" data-target="tab-archived" '
+            f'style="grid-column:{len(month_packs) + 1};grid-row:1">Archived</button>')
+        groups = "".join(
+            f'<optgroup label="{lbl}">'
+            + "".join(f'<option value="{tid}">{_html_escape(n)}</option>'
+                      for tid, n in reversed(opts))
+            + "</optgroup>"
+            for lbl, opts in arch_opts.items() if opts)
+        panels_html.insert(0,
+            '<section class="month-panel" id="tab-archived">'
+            '<div class="arch-pick">Archived month '
+            f'<select id="arch-select">{groups}</select></div></section>')
 
     generated = datetime.now().strftime("%Y-%m-%d %H:%M")
     title = "Client Delivery Status"
@@ -7532,7 +7668,11 @@ td.s3-upload { color: #2C5F8A; font-weight: 600; }
 td.s3-download { color: #6B3FA0; font-weight: 600; }
 .week-label.s3-today { color: #f08c00; }
 /* Grid so each S3 tab sits directly under its delivery month (column = month). */
-nav.tabs { display: grid; grid-template-columns: repeat(12, max-content); }
+nav.tabs { display: grid; grid-template-columns: repeat(14, max-content); overflow-x: auto; }
+nav.tabs button.tab.arch-tab { color: #5b6776; }
+nav.tabs button.tab.arch-tab.active { background: #5b6776; color: #fff; }
+.arch-pick { margin: 4px 0 8px; font-size: 13px; font-weight: 600; color: #1F3D5C; }
+.arch-pick select { font-size: 13px; padding: 3px 6px; margin-left: 4px; }
 .s3-filter { margin: 4px 0 8px; font-size: 12px; font-weight: 600; color: #1F3D5C; }
 .s3-filter select { font-size: 12px; padding: 3px 6px; margin: 0 12px 0 4px; }
 .s3-count { font-weight: 400; color: #5b6776; font-size: 12px; }
@@ -7542,12 +7682,20 @@ body.search-active td.client-cell.match-cell { opacity: 1; background: #fffbe8; 
 
     js = """
 (function() {
+  const archSel = document.getElementById('arch-select');
+  if (archSel) archSel.addEventListener('change', () =>
+    show(document.querySelector('nav.tabs button.arch-tab')));
   function show(tabBtn) {
     document.querySelectorAll('nav.tabs button.tab').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.month-panel').forEach(p => p.classList.remove('active'));
     tabBtn.classList.add('active');
     const target = document.getElementById(tabBtn.dataset.target);
     if (target) target.classList.add('active');
+    // Archived tab: also show the month picked in its dropdown.
+    if (archSel && tabBtn.dataset.target === 'tab-archived') {
+      const month = document.getElementById(archSel.value);
+      if (month) month.classList.add('active');
+    }
     window.scrollTo({ top: 0 });
   }
   document.querySelectorAll('nav.tabs button.tab').forEach(btn => {
@@ -7635,14 +7783,18 @@ body.search-active td.client-cell.match-cell { opacity: 1; background: #fffbe8; 
 DASHBOARD_JSON_SCHEMA = 1
 
 
-def build_dashboard_json(month_packs, today, s3_rows=None, generated=None):
+def build_dashboard_json(month_packs, today, s3_rows=None, generated=None,
+                         archived_packs=None):
     """Structured sidecar for the client-delivery-status skill (added 2026-12-15).
     Mirrors exactly what the HTML calendar renders (same month_packs, same
     alert→"!" rule) so the skill never has to scrape HTML. Bump
     DASHBOARD_JSON_SCHEMA on any breaking change and update the skill's
-    cds_lookup.py (both ~/.claude/skills and the trgdatacap2 share)."""
+    cds_lookup.py (both ~/.claude/skills and the trgdatacap2 share).
+    "months" = the main 13-month window; "archived_months" = older ones. Cells
+    cover both."""
     cells = []
-    for pack in month_packs:
+    archived_packs = archived_packs or []
+    for pack in archived_packs + month_packs:
         mkey = f"{pack['year']}-{pack['month']:02d}"
         holidays = pack.get("holidays") or {}
         for week_no, wk in enumerate(pack["weeks"], start=1):
@@ -7685,6 +7837,7 @@ def build_dashboard_json(month_packs, today, s3_rows=None, generated=None):
         "generated": generated or datetime.now().strftime("%Y-%m-%d %H:%M"),
         "today": today.isoformat(),
         "months": [f"{p['year']}-{p['month']:02d}" for p in month_packs],
+        "archived_months": [f"{p['year']}-{p['month']:02d}" for p in archived_packs],
         "s3_since": S3_TAB_START.isoformat() if s3_rows is not None else None,
         "cells": cells,
         "s3": s3,
@@ -7745,21 +7898,34 @@ def main():
               f"{sorted(auto_inactive)}")
         FORCED_INACTIVE.update(auto_inactive)
 
-    # Reach back to the first COMPUTED month (months 1..N are frozen xlsx
-    # snapshots that never consult live data) so past-month tabs get their
+    # Which months are on the page, and which must be computed from live data:
+    # the live months, plus any closed month with no saved result and no xlsx.
+    main_months, archived_months, live_months = dashboard_months(today)
+    stored = {ym: load_stored_month(ym) for ym in archived_months + main_months}
+    compute = [ym for ym in archived_months + main_months
+               if ym in live_months or (stored[ym] is None and not (
+                   ym[0] == 2026 and ym[1] in EXPECTED_DATES_FILES))]
+    print(f"[info] Months: main {main_months[0]}..{main_months[-1]}, "
+          f"{len(archived_months)} archived, computing {compute}")
+    # Reach back to the first COMPUTED month so past-month tabs get their
     # snap/load-driven markers. Both the queue (snap/load completions, esp. for
     # snap-only monthly clients like Kaiser GE / MMOH whose May snaps have rolled
     # off the RAMP snap endpoint) and the snap endpoint honor this floor.
-    first_computed_month = (max(EXPECTED_DATES_FILES) + 1) if year == 2026 else 1
-    snap_since = (date(year, first_computed_month, 1)
-                  if 1 <= first_computed_month <= 12 else None)
+    # (-7 days: a month's first tab week can start in the month before.)
+    snap_since = date(*compute[0], 1) - timedelta(days=7)
+    # Tape-driven rows (OptumPBMRx RAWs, per-state ESIPBMRx, ...) must cover the
+    # whole previous month too, or its rows vanish when the month rolls over.
+    tape_since = date(*live_months[0], 1) - timedelta(days=14)
+    # Floor for the data-date feeds: a full year-to-date as before, and always
+    # the whole previous month in January.
+    data_since = min(date(year, 1, 1), snap_since - timedelta(days=31))
     print("[info] Fetching RAMP queue + snap history…")
     queue = fetch_ramp_queue(since=snap_since)
     snaps = fetch_ramp_snaps(since=snap_since)
     print(f"[info]   queue={len(queue)}, snaps={len(snaps)}")
 
     print("[info] Fetching tape loads…")
-    since_dt = date(year, month, 1) - timedelta(days=14)
+    since_dt = tape_since
     tape_loads = {}
     for client, (db, src_key) in TAPE_LOAD_SOURCES.items():
         server = TAPE_LOAD_SERVER.get(client, "TRGETL3")
@@ -7782,7 +7948,7 @@ def main():
     # Reach back to the first computed month (not just 30 days) so past-month
     # tabs get their MMSEA ✓ — e.g. the 5/28 NonMSP import for May.
     aetna_nmsp_loads = fetch_aetna_nmsp_loads(
-        since=(snap_since or date(year, month, 1) - timedelta(days=30)))
+        since=snap_since)
     print(f"[info]   {len(aetna_nmsp_loads)} Aetna NonMSP entries")
 
     print("[info] Checking EverNorthRx claims (ESI_PAID_CLAIMS_*) staged-not-loaded…")
@@ -7791,17 +7957,17 @@ def main():
     print(f"[info]   EverNorthRx claims pending load: {evernorth_claims_pending}")
 
     print("[info] Fetching OptumPBMRx per-RAW instances (TRGETL3 tape, all statuses)…")
-    optum_raw_instances = fetch_optum_raw_instances(since=date(year, month, 1) - timedelta(days=14))
+    optum_raw_instances = fetch_optum_raw_instances(since=tape_since)
     print(f"[info]   OptumPBMRx RAW instances: {len(optum_raw_instances)}")
 
     print("[info] Fetching CVSPBMRx Ad Hoc (oversized/backfill) tape files…")
-    cvspbm_adhoc = fetch_cvspbm_adhoc(since=date(year, month, 1) - timedelta(days=14))
+    cvspbm_adhoc = fetch_cvspbm_adhoc(since=tape_since)
     print(f"[info]   CVSPBMRx Ad Hoc instances: {len(cvspbm_adhoc)}")
 
     print("[info] Fetching CVSPBMRx weekly eligibility files (data-date cells)…")
     # Wide window: the report renders every month of the year, and a late load
     # (e.g. the 6/27 file loaded 7/19) must still ✓ on its data-date week.
-    cvspbm_weekly = fetch_cvspbmrx_weekly(since=date(year, 1, 1))
+    cvspbm_weekly = fetch_cvspbmrx_weekly(since=data_since)
     print(f"[info]   CVSPBMRx weekly files: {len(cvspbm_weekly)} "
           f"(loaded={sum(1 for r in cvspbm_weekly if r['loaded'])})")
 
@@ -7812,7 +7978,7 @@ def main():
     for sf_client, sf_cfg in STAGE_FILE_CELL_CLIENTS.items():
         try:
             stage_file_loads[sf_client] = fetch_stage_file_loads(
-                sf_client, sf_cfg, since=date(year, 1, 1))
+                sf_client, sf_cfg, since=data_since)
         except Exception as e:
             print(f"[warn]   {sf_client} stage-file fetch failed: {e}")
             stage_file_loads[sf_client] = []
@@ -7850,7 +8016,7 @@ def main():
     # Widest window: the report renders every month of the year in one run, and
     # the JHHCPassfile ✓ for a past month (e.g. June) is anchored to that
     # month's FileLoadDate — so fetch the whole year, not just a 2-week window.
-    jhhc_passfile_loads = fetch_jhhc_passfile_loads(since=date(year, 1, 1))
+    jhhc_passfile_loads = fetch_jhhc_passfile_loads(since=data_since)
     print(f"[info]   JHHC Passfile tape rows: {len(jhhc_passfile_loads)} "
           f"(loaded={sum(1 for r in jhhc_passfile_loads if r['loaded'])})")
 
@@ -7868,24 +8034,33 @@ def main():
     import calendar as _cal_mod
     current_tab_name = f"{_cal_mod.month_name[month]} {year}"
 
-    # Generate every month of the year so prior months don't drop off as they
-    # conclude (per user 2026-06-03). Compute current month last in the loop
-    # iteration but build tabs in Jan→Dec order for natural tab ordering.
+    try:
+        s3_rows = fetch_s3_jobs()
+        print(f"[info] S3 job runs since {S3_TAB_START}: {len(s3_rows)}")
+    except Exception as e:
+        print(f"[warn] S3 job fetch failed: {e}")
+        s3_rows = None
+
+    # Main window + archived months, oldest first (see MAIN_MONTHS).
     load_sticky_certs()
     print(f"[info] sticky cert cache: {len(STICKY_CERTS)} remembered cells")
 
-    month_packs = []
-    for m in range(1, 13):
+    month_packs, archived_packs, s3_all = [], [], []
+    for ym in archived_months + main_months:
+        y, m = ym
+        is_live, saved = ym in live_months, stored[ym]
         sec_m = wk_m = None
+        if saved and not is_live:
+            sec_m, wk_m = saved["sections"], saved["weeks"]
         # For closed months Jan–Apr 2026 the manually-maintained
         # ExpectedClientDates_*.xlsx files are the source of truth. Live DHT
         # / RAMP history rolls off too quickly to reconstruct.
-        snapshot_file = EXPECTED_DATES_FILES.get(m) if year == 2026 else None
-        if snapshot_file:
+        snapshot_file = EXPECTED_DATES_FILES.get(m) if y == 2026 else None
+        if snapshot_file and sec_m is None:
             try:
                 snap_path = os.path.join(EXPECTED_DATES_DIR, snapshot_file)
                 if os.path.exists(snap_path):
-                    sec_m, wk_m = parse_all_clients_xlsx(snap_path, year)
+                    sec_m, wk_m = parse_all_clients_xlsx(snap_path, y)
                     if sec_m is not None and wk_m:
                         print(f"[info]   {_cal_mod.month_name[m]}: loaded from {snapshot_file}")
                     else:
@@ -7895,7 +8070,7 @@ def main():
                 sec_m = wk_m = None
 
         if sec_m is None or wk_m is None:
-            sec_m, wk_m = plan_calendar(year, m, cert_idx, snap_idx,
+            sec_m, wk_m = plan_calendar(y, m, cert_idx, snap_idx,
                                         latest_tickets, monthly_placements,
                                         jobs, queue,
                                         esipbmrx_tape=tape_loads.get("esipbmrx"),
@@ -7910,16 +8085,38 @@ def main():
                                         stage_file_loads=stage_file_loads,
                                         healthnetca_ranges=healthnetca_ranges)
 
-        tab_name = f"{_cal_mod.month_name[m]} {year}"
-        ws_m = wb.create_sheet(tab_name)
-        write_weekly_stacked(ws_m, year, m, sec_m, wk_m, today)
-        month_packs.append({
-            "name": tab_name, "year": year, "month": m,
+            # A finished month never loses certs, so a sharp drop means a source
+            # query failed this run. Keep the saved result instead.
+            if saved and ym < (year, month) and (
+                    count_certs(sec_m) < 0.9 * count_certs(saved["sections"])):
+                print(f"[warn] {y}-{m:02d}: certs fell {count_certs(saved['sections'])} -> "
+                      f"{count_certs(sec_m)}; kept the saved month")
+                sec_m, wk_m = saved["sections"], saved["weeks"]
+
+        # S3 runs: live rows for live months; the saved copy once a month closes.
+        s3_m = saved["s3"] if saved else None
+        if s3_rows and (is_live or s3_m is None):
+            s3_m = [r for r in s3_rows if (r["end"].year, r["end"].month) == ym]
+        s3_all.extend(s3_m or [])
+        if is_live or saved is None:
+            try:
+                save_stored_month(ym, sec_m, wk_m, s3_m)
+            except Exception as e:
+                print(f"[warn] could not save month {y}-{m:02d}: {e}")
+
+        tab_name = f"{_cal_mod.month_name[m]} {y}"
+        pack = {
+            "name": tab_name, "year": y, "month": m,
             "sections": sec_m, "weeks": wk_m,
-            "holidays": us_federal_holidays(year),
-        })
-        if m == month:
-            sections, weeks = sec_m, wk_m
+            "holidays": tab_holidays(y),
+        }
+        if ym in archived_months:      # Archived tab only; not in the workbook
+            archived_packs.append(pack)
+            continue
+        month_packs.append(pack)
+        write_weekly_stacked(wb.create_sheet(tab_name), y, m, sec_m, wk_m, today)
+    if s3_rows is not None or s3_all:
+        s3_rows = s3_all
 
     # Persist any newly-seen cert dates so future runs can't regress them to "!".
     save_sticky_certs()
@@ -7966,14 +8163,8 @@ def main():
     # sticky toolbar/tabs. Same color codes and weekly-stacked layout as the
     # .xlsx, just rendered in the browser. Sits alongside the .xlsx.
     try:
-        try:
-            s3_rows = fetch_s3_jobs()
-            print(f"[info] S3 job runs since {S3_TAB_START}: {len(s3_rows)}")
-        except Exception as e:
-            print(f"[warn] S3 job fetch failed: {e}")
-            s3_rows = None
         html_str = build_dashboard_html(month_packs, today, current_tab_name,
-                                        s3_rows=s3_rows)
+                                        s3_rows=s3_rows, archived_packs=archived_packs)
         html_paths = [
             os.path.join(OUTPUT_DIR, "ClientDeliveryStatus.html"),
             os.path.join(LOCAL_COPY_DIR, "ClientDeliveryStatus.html"),
@@ -7999,7 +8190,8 @@ def main():
     # failure here only warns; the xlsx/HTML above are already written.
     # Atomic (tmp + os.replace) so a reader never sees a half-written file.
     try:
-        payload = json.dumps(build_dashboard_json(month_packs, today, s3_rows=s3_rows),
+        payload = json.dumps(build_dashboard_json(month_packs, today, s3_rows=s3_rows,
+                                                  archived_packs=archived_packs),
                              ensure_ascii=False, separators=(",", ":"))
         for d in (OUTPUT_DIR, LOCAL_COPY_DIR):
             p = os.path.join(d, "ClientDeliveryStatus.json")
