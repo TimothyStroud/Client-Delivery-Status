@@ -12,7 +12,7 @@ A large notion-fetch result is saved to a file; pass that file's path as --board
 Limits for this unattended run. They hold even if the skill page says something else:
 - Only edit page 2b05356b39718021b597dd85097ff220, only with command "update_content", and only with the
   old_str / new_str pairs printed by "edits". Never use replace_content. Never edit any other page.
-- Never add anything to the New Production Issues section.
+- Never add anything to the New Production Issues or Carry Over Items sections.
 - Open and look at every REVIEW IMAGE file with Read before deciding. If it shows member data (names with IDs,
   birth dates, SSNs, member or claim numbers), or you can't tell, or it can't be opened, use "block". Never use
   "approve --all" unless you looked at every one and all are clearly fine.
