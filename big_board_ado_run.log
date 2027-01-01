@@ -7,3 +7,6 @@ Added 0 / refreshed 0 / already current 63; verify: 63 of 63 toggles current, 0 
 ==== Thu 12/31/2026 14:10:21.49 ==== 
 Added 1 (#987307) / refreshed 0 / already current 62; verify passed with 63 of 63 toggles current, 0 problems and nothing changed outside the toggles; no blocked screenshots, skipped tickets or errors.
 ==== Fri 01/01/2027  9:00:01.40 ==== 
+Verification passed, with 0 problems and nothing changed outside the toggles. Here's the final summary.
+
+**2 added / 3 refreshed / 55 already current**; verify: 60 of 60 toggles current, 0 problems, nothing changed outside the toggles; blocked screenshots: none (4 approved); skipped tickets: none; errors: none (the CHECK NUMBERS on #994633 are provider NPIs and TINs).
